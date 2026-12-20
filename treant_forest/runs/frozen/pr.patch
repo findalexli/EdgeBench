@@ -1,0 +1,46 @@
+diff --git a/edgebench/tasks/treant_forest/environment/workspace/README.md b/edgebench/tasks/treant_forest/environment/workspace/README.md
+index 75633f1..6239c25 100644
+--- a/edgebench/tasks/treant_forest/environment/workspace/README.md
++++ b/edgebench/tasks/treant_forest/environment/workspace/README.md
+@@ -35,6 +35,8 @@ The game is turn-based. Each turn:
+ 
+ The **absolute score** for a test case is the number of turns the adventurer takes to reach the flower.
+ 
++The tester stops a replay after $2N^2$ turns and scores it $2N^2$, so a case cannot score more than $2N^2$.
++
+ **Goal: Maximize turns (higher is better).**
+ 
+ ## Input Format
+diff --git a/edgebench/tasks/treant_forest/environment/workspace/tools/README.md b/edgebench/tasks/treant_forest/environment/workspace/tools/README.md
+index 2fa2b8f..996ec58 100644
+--- a/edgebench/tasks/treant_forest/environment/workspace/tools/README.md
++++ b/edgebench/tasks/treant_forest/environment/workspace/tools/README.md
+@@ -44,7 +44,7 @@ Replays the interactive game using the input (grid + dest candidates) and the ou
+ - **Success**: stderr outputs `Score = <integer>` (number of turns), exit code 0
+ - **Failure**: stderr outputs `wrong answer: <reason>`, exit code 1
+ 
+-The score is the number of turns the adventurer takes to reach the flower. Higher is better.
++The score is the number of turns the adventurer takes to reach the flower, up to a limit: the tester stops a replay after `2*N*N` turns and scores it `2*N*N`. Higher is better.
+ 
+ Example:
+ ```bash
+diff --git a/edgebench/tasks/treant_forest/task.toml b/edgebench/tasks/treant_forest/task.toml
+index 155615e..a896874 100644
+--- a/edgebench/tasks/treant_forest/task.toml
++++ b/edgebench/tasks/treant_forest/task.toml
+@@ -4,7 +4,7 @@ name = "Treant Forest"
+ category = "Combinatorial Optimization"
+ language = "Python"
+ description = "Strategically place obstacles in a grid maze to maximize the shortest-path length between start and goal, or block the path entirely."
+-version = "1.0.0"
++version = "1.1.0"
+ status = "migrated"
+ 
+ [environment]
+@@ -31,4 +31,5 @@ memory = "8g"
+ 
+ [score]
+ direction = "maximize"
+-rescale = { kind = "piecewise_max", baseline = 5369.0, rank30 = 88189.0, rank1 = 330195.0, super_anchor = 451198.0 }
++# upper = the sum of 2*N*N over the 50 cases, the most the tester can give; lower = v1's baseline anchor.
++rescale = { kind = "linear", lower = 5369.0, upper = 92304.0 }

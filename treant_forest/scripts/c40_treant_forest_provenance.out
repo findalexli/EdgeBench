@@ -1,0 +1,26 @@
+1187e2ca503d5ba3b4d23a50e7851f730a8126de task tree b009ad9015dfe79bb3885887e34ef10a295b0ecf
+f92857a3db9d9d5dea274fc81d06e4abcf5bc860 task tree b009ad9015dfe79bb3885887e34ef10a295b0ecf
+7a20928e47fb41ec2cf8da7c8a3c8259322bc434 task tree b009ad9015dfe79bb3885887e34ef10a295b0ecf
+edgebench/bases/python310 unchanged since evidence source
+sforge/harness/score_rescale.py unchanged since evidence source
+main judge_image_key edgebench.judge.treant_forest:c7b783f6e838
+saved locally built image identities (config IDs, not registry manifest digests):
+old edgebench.judge.treant_forest:c7b783f6e838 sha256:14f0843e08fbeef7fe542140fb7ee83b22b360980cc620331a78f1629c4e0c6d
+new edgebench.judge.treant_forest:0c50da0844cf sha256:eadb92cb82a4a71adf2eadd7f3fc3b3433aed3123fc0dd98b551054f4e39f7f0
+alt edgebench.judge.treant_forest:847a78e522c9 sha256:7d94aeba4f0f575652c85df2382478670a087ec39694c1cb1bf1c9e4d117d921
+old judge/eval_treants_forest.py ce2833ac1fadf2fc531901b4a168b31942530a8ac64decf7b762252983682048 matches executed image
+old judge/run.sh a72ec4342d61fbbdbe0af6d83355a80daa26073d1fa59ee09b96837cc8a51fca matches executed image
+old environment/workspace/tools/bin/tester 6cbb3a729d0899495bf924f39d34b5cb2767ec167dffa727e1c064911e0e8551 matches executed image
+alt judge/eval_treants_forest.py e942f203ddc5e08885901f5c8bf1ce288ec95898783055640668033bd009518d matches executed image
+alt judge/run.sh a72ec4342d61fbbdbe0af6d83355a80daa26073d1fa59ee09b96837cc8a51fca matches executed image
+alt environment/workspace/tools/bin/tester 6c1bf202981b1bf3f712b80f9e9c015f6136b97be02f5d47506adbfc7fa2efd7 matches executed image
+Checking patch edgebench/tasks/treant_forest/NOTES.md...
+Checking patch edgebench/tasks/treant_forest/environment/workspace/README.md...
+Checking patch edgebench/tasks/treant_forest/environment/workspace/tools/README.md...
+Checking patch edgebench/tasks/treant_forest/environment/workspace/tools/bin/tester...
+Checking patch edgebench/tasks/treant_forest/judge/eval_treants_forest.py...
+Checking patch edgebench/tasks/treant_forest/task.toml...
+both patches apply cleanly to reconstructed main; whitespace check passed
+patch version 2.0.0; cap 2*N*N -> 2000*N*N; replay timeout 60 -> 600 seconds
+public registry manifest docker.io/seededge/edgebench.judge.treant_forest@sha256:9eaf8f2063fa3d5a21be6ae9b48ec9c1e1bcfe1d48c4800cecd7d5940a332a28
+registry config digest sha256:353d3656c48de64677c679d02ecf24eb9241f8eb1e297bbcf133e4690ac0c28f

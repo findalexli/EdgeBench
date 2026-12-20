@@ -1,0 +1,8 @@
+| Submission | Old scores | New scores | n per judge |
+|---|---|---|---|
+| Stock RCA AI | 39, 43, 42, 34 | 43, 43, 43, 43 | 4 |
+| Lua recruitment AI (`pairs()` tie-break) | 46, 35, 45, 51 | 43, 43, 43, 43 | 4 |
+| Starter | 0, 0 | 0, 0 | 2 (one pair per host) |
+
+Observed old-score spreads were 9 points (RCA) and 16 points (Lua); both became zero. Mean shifts were +3.5 and -1.25 points, respectively.
+Delivered ISSUE.md, PR.md, REPORT.md and patch.diff; report lines 30

@@ -1,0 +1,12 @@
+upstream 7a20928e47fb41ec2cf8da7c8a3c8259322bc434
+final_judge_image_key edgebench.judge.wesnoth_tactical_ai:9c38f1c79535
+version 1.1.0 -> 1.2.0
+score {'direction': 'maximize', 'rescale': {'kind': 'linear', 'lower': 0.0, 'upper': 100.0}}
+work environment unchanged
+upstream Lua-loading correction retained
+cloud candidate matches final executable judge files and Dockerfile instructions
+patch applies cleanly; Python syntax and diff whitespace pass
+patch_sha256 d3b5443e0506b66cd26a473c5304dfc03f52a30213ea79eb791712982e84fd2f
+November task changed: edgebench/tasks/wesnoth_tactical_ai/NOTES.md
+edgebench/tasks/wesnoth_tactical_ai/judge/eval_wesnoth.py
+edgebench/tasks/wesnoth_tactical_ai/task.toml

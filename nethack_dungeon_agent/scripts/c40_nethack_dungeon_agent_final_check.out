@@ -1,0 +1,9 @@
+CHANGED  edgebench/tasks/nethack_dungeon_agent/NOTES.md
+     (documentation only)
+same     edgebench/tasks/nethack_dungeon_agent/environment/workspace/agent.py
+same     edgebench/tasks/nethack_dungeon_agent/instruction.md
+same     edgebench/tasks/nethack_dungeon_agent/judge/Dockerfile
+same     edgebench/tasks/nethack_dungeon_agent/judge/eval_nethack.py
+same     edgebench/tasks/nethack_dungeon_agent/judge/grade.py
+same     edgebench/tasks/nethack_dungeon_agent/judge/pin_clock.c
+same     edgebench/tasks/nethack_dungeon_agent/task.toml

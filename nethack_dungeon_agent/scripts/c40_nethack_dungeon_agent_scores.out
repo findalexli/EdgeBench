@@ -1,0 +1,23 @@
+Historical observations; not a fresh current-main grading.
+old edgebench.judge.nethack_dungeon_agent:20502fd3ff48 new edgebench.judge.nethack_dungeon_agent:119dab75fa59
+sha256:9773b0e0f3d17c3f07b4386c830fb46e6bbd89fc3a56cd7c812e5a5c03a6af73
+sha256:154320da409317720482bfe7e7c5d8051d1722cd7e91793a95659fbcfde3f2ae
+
+bot old: n=12; raw range=54.650..144.950; normalized range=5.465..14.495; mean=10.062; spread=9.030
+bot new: n=12; raw range=145.000..145.000; normalized range=14.500..14.500; mean=14.500; spread=0.000
+nodown old: n=6; raw range=40.100..78.200; normalized range=4.010..7.820; mean=5.723; spread=3.810
+nodown new: n=6; raw range=72.600..72.600; normalized range=7.260..7.260; mean=7.260; spread=0.000
+starter old: n=6; raw range=0.650..2.100; normalized range=0.065..0.210; mean=0.138; spread=0.145
+starter new: n=6; raw range=0.900..0.900; normalized range=0.090..0.090; mean=0.090; spread=0.000
+date=neutral side=so n=3 normalized=[14.5, 14.5, 14.5]
+date=neutral side=pin n=3 normalized=[14.5, 14.5, 14.5]
+date=full side=so n=3 normalized=[8.85, 8.85, 8.85]
+date=full side=pin n=3 normalized=[14.5, 14.5, 14.5]
+date=fri13 side=so n=3 normalized=[11.459999999999999, 11.459999999999999, 11.459999999999999]
+date=fri13 side=pin n=3 normalized=[14.5, 14.5, 14.5]
+date=night side=so n=3 normalized=[14.35, 14.35, 14.35]
+date=night side=pin n=3 normalized=[14.5, 14.5, 14.5]
+date=midnight side=so n=3 normalized=[13.98, 13.98, 13.98]
+date=midnight side=pin n=3 normalized=[14.5, 14.5, 14.5]
+date=new side=so n=3 normalized=[14.5, 14.5, 14.5]
+date=new side=pin n=3 normalized=[14.5, 14.5, 14.5]

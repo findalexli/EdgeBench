@@ -1,0 +1,6 @@
+PASS: historical and current candidate evaluator/starter match; clock C differs only in comments/whitespace.
+PASS: final patch applies to pinned main; only NOTES differs from the E2B-tested candidate.
+PASS: candidate Python syntax; runtime sources and Dockerfile match tested patch exactly.
+patch sha256 7a3125b69011eedd32555daec1d88f592c7f13ab9eb4bbfc6c34b883b9a2b564
+final judge_image_key edgebench.judge.nethack_dungeon_agent:33f455dde565
+version 1.1.0
