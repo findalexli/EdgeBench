@@ -1,0 +1,6 @@
+old runner: main=7a20928 drain: 860:            drain_deadline = time.time() + 900
+  waited_s=900 best_score=None entry_status=running entry_score=None submissions=1 min_free_disk_mb=4298
+  timeout warning: True
+new runner: main=7a20928 drain: 863:            drain_deadline = time.time() + drain_timeout
+  waited_s=1845 best_score=34.847 entry_status=completed entry_score=34.847 submissions=1 min_free_disk_mb=0
+  timeout warning: False

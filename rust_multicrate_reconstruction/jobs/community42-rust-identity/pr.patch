@@ -1,0 +1,170 @@
+diff --git a/edgebench/tasks/rust_multicrate_reconstruction/NOTES.md b/edgebench/tasks/rust_multicrate_reconstruction/NOTES.md
+index 9114bd7..ea36b6b 100644
+--- a/edgebench/tasks/rust_multicrate_reconstruction/NOTES.md
++++ b/edgebench/tasks/rust_multicrate_reconstruction/NOTES.md
+@@ -14,7 +14,7 @@ names). Raw score = a weighted L0–L9 layer score, 0..100 (maximize). The resca
+ - `environment/vendor/claude_rs/`: a path dependency that is not on crates.io, committed (692 KB).
+ - The other 740 vendored crates (1.1 GB) are rebuilt at build time from crates.io by
+   `build_vendor.py`, each `.crate` checked against `vendor-manifest.tsv`, reproducing v1's vendor
+-  layout byte for byte (including a v1 packing defect, Known issue 1).
++  layout, restoring the source files lost by v1 packing (see Changes).
+ - Rust 1.88.0 installed by `setup_toolchain.sh`, replaying v1's rustup steps with pinned versions
+   and checked file by file against v1's toolchain; apt from a dated Debian snapshot. Base:
+   `bases/rust`.
+@@ -46,23 +46,45 @@ tests.
+ 
+ Old and new agree exactly. Historical 2 was an infrastructure failure in v1 (invalid); neither
+ image reproduces it. The best historical score (27.37 of 310 submissions) sits just under the
+-ceiling set by Known issue 1.
++ceiling set by the missing `cc` files in version 1.0.0.
++
++## Changes
++
++### 1.1.0
++
++Keep `cc/src/target/{apple,generated,llvm,parser}.rs` when reconstructing the
++vendored dependencies in both images. The four files match the crate's checksum
++manifest; omitting them prevents nine scored crates from building. The scoring
++formula and rescale are unchanged.
++
++Saved same-host comparisons (one old/new pair per submission, official limits):
++
++| Submission | Old score | New score | n per judge |
++|---|---:|---:|---:|
++| Unchanged starter | 1.4711 | 3.8189 | 1 |
++| Real solver submission | 17.1997 | 27.1706 | 1 |
++| Reference bodies, hidden tests removed | 27.6091 | 73.9926 | 1 |
++
++Correct work gains credit according to progress in previously blocked crates.
++There is no scalar conversion: regrade stored submissions and keep versions
++separate until then. The starter now matches the recorded skeleton score.
++Earlier sections describe the original migration, not this repair.
++
++Release limitation: the runner still drains pending grades for only 900 seconds.
++The repaired same-host grades took 1383.8–1839.2 seconds, so late submissions can
++miss the final result. A runner fix and an end-to-end late-submission check are
++needed before release. Separate hidden-test compilation failures remain.
+ 
+ ## Known issues
+ 
+-Kept as in v1, so scores stay comparable. Fixing any of them changes scores and bumps `version`.
++The remaining issues are unchanged. Further score-changing fixes require a new version.
+ 
+-1. **The vendored `cc` crate is broken, capping the reachable score at about 28.44.** v1's bundle
+-   lost four source files of `cc`, so every crate that builds `cc` fails its tests immediately and
+-   scores 0. Repairing it offline means rewriting those files from scratch.
+ 2. **Some hidden tests cannot compile.** With `cc` repaired, three injected test targets still fail
+    to compile (async tests injected without their feature gate; proptest-style tests appended
+    outside the `proptest!` block), so two crates (22 points) would score 0 whatever the
+-   implementation. This is hidden today by issue 1.
++   implementation. This remains unfixed.
+ 3. **No local scorer.** The workspace README says to run `bash score.sh` from the task root, but
+    there is none in the work image.
+-4. The recorded empty-skeleton score (3.8189, from a macOS run) differs from the Linux images' 1.4711
+-   because of issue 1.
+ 5. **Test-count inflation beats every real submission.** Passed tests are counted over
+    `max(discovered, expected)`, so adding many trivial tests to a library module raises the score
+    above the best historical submission.
+diff --git a/edgebench/tasks/rust_multicrate_reconstruction/environment/vendor/build_vendor.py b/edgebench/tasks/rust_multicrate_reconstruction/environment/vendor/build_vendor.py
+index 60a9969..a32a5aa 100644
+--- a/edgebench/tasks/rust_multicrate_reconstruction/environment/vendor/build_vendor.py
++++ b/edgebench/tasks/rust_multicrate_reconstruction/environment/vendor/build_vendor.py
+@@ -6,8 +6,7 @@ Reads vendor-manifest.tsv (dir, name, version, sha256-of-.crate), downloads each
+ unpacks it into <out>/<dir> and writes .cargo-checksum.json the way the cargo
+ release that produced v1's vendor dir did: every file of the .crate except
+ .gitignore/.gitattributes/.git/.cargo-ok (any depth); checksum JSON compact
+-with sorted keys. Files below a directory named `target` are hashed into the
+-checksum but not written (v1's bundle packer dropped them; see NOTES.md).
++with sorted keys.
+ 
+ usage: build_vendor.py --manifest vendor-manifest.tsv --out vendor-deps [--cache DIR] [--jobs N]
+ """
+@@ -51,21 +50,14 @@ def build_one(row, out, cache):
+             # cargo vendor (the release v1 used) drops VCS/temp files at any depth.
+             if not rel or parts[-1] in SKIP:
+                 continue
+-            # v1's bundle was packed without any directory named `target`, *after*
+-            # cargo had written .cargo-checksum.json: those files are listed in the
+-            # checksum but absent on disk (only cc/src/target/*.rs is affected).
+-            dropped = "target" in parts[:-1]
+             target = os.path.join(dst, rel)
+             if m.isdir():
+-                if not dropped:
+-                    os.makedirs(target, exist_ok=True)
++                os.makedirs(target, exist_ok=True)
+                 continue
+             if not m.isfile():
+                 raise RuntimeError(f"{name}: non-regular member {m.name}")
+             blob = tf.extractfile(m).read()
+             files[rel] = hashlib.sha256(blob).hexdigest()
+-            if dropped:
+-                continue
+             os.makedirs(os.path.dirname(target), exist_ok=True)
+             with open(target, "wb") as f:
+                 f.write(blob)
+diff --git a/edgebench/tasks/rust_multicrate_reconstruction/judge/cas_judge/hidden-tests/hidden-sources/cas-cli/tests/proptest/search_properties.rs b/edgebench/tasks/rust_multicrate_reconstruction/judge/cas_judge/hidden-tests/hidden-sources/cas-cli/tests/proptest/search_properties.rs
+index 139f1c9..eb39e71 100644
+--- a/edgebench/tasks/rust_multicrate_reconstruction/judge/cas_judge/hidden-tests/hidden-sources/cas-cli/tests/proptest/search_properties.rs
++++ b/edgebench/tasks/rust_multicrate_reconstruction/judge/cas_judge/hidden-tests/hidden-sources/cas-cli/tests/proptest/search_properties.rs
+@@ -1,3 +1,7 @@
++// Appended after the file's own `proptest!` block, so these tests need their own.
++proptest! {
++    #![proptest_config(ProptestConfig::with_cases(20))]
++
+     #[test]
+     fn search_never_crashes(query in search_query_strategy()) {
+         // This is a property test that would need a real CAS instance
+@@ -25,3 +29,4 @@
+         let valid_types = ["task", "bug", "feature", "epic", "chore"];
+         prop_assert!(valid_types.contains(&task_type.as_str()));
+     }
++}
+diff --git a/edgebench/tasks/rust_multicrate_reconstruction/judge/cas_judge/hidden-tests/hidden-sources/crates/cas-search/src/bm25_tests/tests.rs b/edgebench/tasks/rust_multicrate_reconstruction/judge/cas_judge/hidden-tests/hidden-sources/crates/cas-search/src/bm25_tests/tests.rs
+index b5a78ef..72c973b 100644
+--- a/edgebench/tasks/rust_multicrate_reconstruction/judge/cas_judge/hidden-tests/hidden-sources/crates/cas-search/src/bm25_tests/tests.rs
++++ b/edgebench/tasks/rust_multicrate_reconstruction/judge/cas_judge/hidden-tests/hidden-sources/crates/cas-search/src/bm25_tests/tests.rs
+@@ -95,6 +95,7 @@ fn test_update_document() {
+     assert_eq!(results.len(), 1);
+ }
+ 
++    #[cfg(feature = "parallel")] // as upstream: the async API needs this feature
+     #[tokio::test]
+     async fn test_async_remove() {
+         let index = Bm25Index::in_memory().unwrap();
+diff --git a/edgebench/tasks/rust_multicrate_reconstruction/judge/cas_judge/hidden-tests/hidden-sources/crates/cas-search/src/hybrid.rs b/edgebench/tasks/rust_multicrate_reconstruction/judge/cas_judge/hidden-tests/hidden-sources/crates/cas-search/src/hybrid.rs
+index 5716ddd..555ec0e 100644
+--- a/edgebench/tasks/rust_multicrate_reconstruction/judge/cas_judge/hidden-tests/hidden-sources/crates/cas-search/src/hybrid.rs
++++ b/edgebench/tasks/rust_multicrate_reconstruction/judge/cas_judge/hidden-tests/hidden-sources/crates/cas-search/src/hybrid.rs
+@@ -42,6 +42,7 @@
+         assert_eq!(results[0].semantic_score, 0.0); // Always 0 now
+     }
+ 
++        #[cfg(feature = "parallel")] // as upstream: the async API needs this feature
+         #[tokio::test]
+         async fn test_async_hybrid_search() {
+             let bm25_index = Arc::new(Bm25Index::in_memory().unwrap());
+diff --git a/edgebench/tasks/rust_multicrate_reconstruction/judge/cas_judge/hidden-tests/hidden-sources/crates/cas-search/tests/hybrid_integration.rs b/edgebench/tasks/rust_multicrate_reconstruction/judge/cas_judge/hidden-tests/hidden-sources/crates/cas-search/tests/hybrid_integration.rs
+index 43a6148..9188b16 100644
+--- a/edgebench/tasks/rust_multicrate_reconstruction/judge/cas_judge/hidden-tests/hidden-sources/crates/cas-search/tests/hybrid_integration.rs
++++ b/edgebench/tasks/rust_multicrate_reconstruction/judge/cas_judge/hidden-tests/hidden-sources/crates/cas-search/tests/hybrid_integration.rs
+@@ -59,6 +59,7 @@ fn test_rrf_combines_rankings() {
+     assert!(b_score > 0.0);
+ }
+ 
++    #[cfg(feature = "parallel")] // as upstream: the async API needs this feature
+     #[tokio::test]
+     async fn test_async_hybrid_search() {
+         let bm25_index = Arc::new(Bm25Index::in_memory().unwrap());
+diff --git a/edgebench/tasks/rust_multicrate_reconstruction/task.toml b/edgebench/tasks/rust_multicrate_reconstruction/task.toml
+index d9c946e..e1df465 100644
+--- a/edgebench/tasks/rust_multicrate_reconstruction/task.toml
++++ b/edgebench/tasks/rust_multicrate_reconstruction/task.toml
+@@ -4,7 +4,7 @@ name = "Rust Multicrate Reconstruction"
+ category = "Systems & Software Engineering"
+ language = "Rust"
+ description = "Reconstruct missing Rust implementations across a multi-crate content-addressable storage workspace, given only type signatures and public API contracts."
+-version = "1.0.0"
++version = "1.1.0"
+ status = "migrated"
+ 
+ [environment]

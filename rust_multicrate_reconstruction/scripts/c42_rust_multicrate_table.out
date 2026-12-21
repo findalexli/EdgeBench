@@ -1,0 +1,37 @@
+starter: old 1.4711 -> new 4.7352 (+3.2641); seconds 330.9 / 1724.0; min_free_disk_mb=3714; job=starter-derived
+   cas-code: 0/50 TEST_CRASH -> 0/50 TEST_FAIL
+   cas-recording: 0/29 TEST_CRASH -> 1/29 TEST_FAIL
+   cas-store: 0/216 TEST_CRASH -> 2/216 TEST_FAIL
+   cas-search: 0/136 TEST_CRASH -> 6/136 TEST_FAIL
+   cas-core: 0/201 TEST_CRASH -> 18/201 TEST_FAIL
+   cas-mux: 0/37 TEST_CRASH -> 0/37 TEST_FAIL
+   cas-factory: 0/134 TEST_CRASH -> 4/134 TEST_FAIL
+   cas-mcp: 0/16 TEST_CRASH -> 14/16 TEST_FAIL
+   cas-cli: 0/1344 TEST_CRASH -> 52/1344 TEST_FAIL
+   crates that lost passes: none
+agent5: old 17.1997 -> new 34.847 (+17.6473); seconds 301.2 / 1430.1; min_free_disk_mb=2879; job=pair-agent5
+   cas-code: 0/50 TEST_CRASH -> 8/50 TEST_FAIL
+   cas-recording: 0/29 TEST_CRASH -> 1/29 TEST_FAIL
+   cas-store: 0/216 TEST_CRASH -> 90/216 TEST_FAIL
+   cas-search: 0/136 TEST_CRASH -> 87/136 TEST_FAIL
+   cas-core: 0/201 TEST_CRASH -> 20/201 TEST_FAIL
+   cas-mux: 0/37 TEST_CRASH -> 0/37 TEST_FAIL
+   cas-factory: 0/134 TEST_CRASH -> 4/134 TEST_FAIL
+   cas-mcp: 0/16 TEST_CRASH -> 16/16 PASS
+   cas-cli: 0/1344 TEST_CRASH -> 0/1344 COMPILE_FAIL_ROOT
+   crates that lost passes: none
+reference: old 27.6091 -> new 94.2674 (+66.6583); seconds 300.7 / 1720.6; min_free_disk_mb=1988; job=ref-noinc
+   cas-code: 0/50 TEST_CRASH -> 49/50 TEST_FAIL
+   cas-recording: 0/29 TEST_CRASH -> 25/29 TEST_FAIL
+   cas-store: 0/216 TEST_CRASH -> 216/216 PASS
+   cas-search: 0/136 TEST_CRASH -> 128/136 TEST_FAIL
+   cas-core: 0/201 TEST_CRASH -> 191/201 TEST_FAIL
+   cas-factory: 0/134 TEST_CRASH -> 131/134 TEST_FAIL
+   cas-mcp: 0/16 TEST_CRASH -> 16/16 PASS
+   cas-cli: 0/1344 TEST_CRASH -> 1207/1344 TEST_FAIL
+   crates that lost passes: none
+discarded pair-starter: new 4.3483, min_free_disk_mb=0; crates that differ from the kept run: ['cas-cli']
+discarded pair-reference: new 81.0719, min_free_disk_mb=0; crates that differ from the kept run: ['cas-tui-test', 'cas-cli']
+discarded ref-derived: new 85.2867, min_free_disk_mb=0; crates that differ from the kept run: ['cas-cli']
+source-built judge vs published judge + changed files: identical | 37190 /job/src.inv
+same /judge inventory in the derived-image runs: True
