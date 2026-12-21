@@ -1,0 +1,71 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.12, pytest-9.0.2, pluggy-1.6.0 -- python
+cachedir: .pytest_cache
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: asyncio-1.3.0, anyio-4.13.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 34 items
+
+tests/test_blobs.py::test_image_keys_use_the_benchmark_name PASSED
+tests/test_blobs.py::test_image_key_ignores_whether_blob_is_downloaded PASSED
+tests/test_blobs.py::test_ensure_blobs_downloads_and_verifies PASSED
+tests/test_blobs.py::test_missing_blob_download_failure_is_a_build_error PASSED
+tests/test_blobs.py::test_blob_url_defaults_to_the_benchmark PASSED
+tests/test_e2b_providers.py::test_unknown_provider_rejected PASSED
+tests/test_e2b_providers.py::test_official_create_kwargs_are_secure PASSED
+tests/test_e2b_providers.py::test_vefaas_create_kwargs_and_metadata_cap PASSED
+tests/test_e2b_providers.py::test_vefaas_harvests_image_env_and_reinjects_per_exec PASSED
+tests/test_e2b_providers.py::test_official_skips_harvest PASSED
+tests/test_e2b_providers.py::test_vefaas_lists_by_function_id PASSED
+tests/test_e2b_providers.py::test_isolation_follows_provider PASSED
+tests/test_e2b_providers.py::test_service_endpoint_without_traffic_token PASSED
+tests/test_e2b_providers.py::test_vefaas_image_exists_without_template_api PASSED
+tests/test_judge_network.py::test_judge_is_offline_unless_the_task_asks PASSED
+tests/test_judge_network.py::test_docker_offline_container_has_no_network PASSED
+tests/test_llm_gateway.py::test_stream_forwarding_key_swap_and_late_usage PASSED
+tests/test_llm_gateway.py::test_json_response_and_totals PASSED
+tests/test_llm_gateway.py::test_invalid_token PASSED
+tests/test_llm_gateway.py::test_normalize_responses_api PASSED
+tests/test_llm_gateway.py::test_route_through_gateway_rewrites_env PASSED
+tests/test_llm_gateway.py::test_make_client_bypasses_no_proxy_hosts PASSED
+tests/test_resources.py::test_resource_env_reports_only_known_limits PASSED
+tests/test_resources.py::test_task_toml_limits PASSED
+tests/test_run_agent_drain.py::test_run_agent_drain[late] 
+Stopping container, please wait... (Ctrl+C disabled during cleanup)
+timeout=1200 finish=[1050] wait=1050 score=80.0 statuses=['completed']
+PASSED
+tests/test_run_agent_drain.py::test_run_agent_drain[concurrent-with-overhead] 
+Stopping container, please wait... (Ctrl+C disabled during cleanup)
+timeout=1200 finish=[600, 1230] wait=1230 score=80.0 statuses=['completed', 'completed']
+PASSED
+tests/test_run_agent_drain.py::test_run_agent_drain[floor] 
+Stopping container, please wait... (Ctrl+C disabled during cleanup)
+timeout=600 finish=[750] wait=750 score=80.0 statuses=['completed']
+PASSED
+tests/test_run_agent_drain.py::test_run_agent_drain[empty] 
+Stopping container, please wait... (Ctrl+C disabled during cleanup)
+timeout=600 finish=[] wait=0 score=None statuses=[]
+PASSED
+tests/test_run_agent_drain.py::test_run_agent_drain[short-stuck] 
+Stopping container, please wait... (Ctrl+C disabled during cleanup)
+timeout=600 finish=[10000] wait=900 score=None statuses=['running']
+PASSED
+tests/test_run_agent_drain.py::test_run_agent_drain[long-stuck] 
+Stopping container, please wait... (Ctrl+C disabled during cleanup)
+timeout=1200 finish=[10000] wait=1260 score=None statuses=['running']
+PASSED
+tests/test_tarutil.py::test_extracts_normal_members[filter] PASSED
+tests/test_tarutil.py::test_extracts_normal_members[fallback] PASSED
+tests/test_tarutil.py::test_rejects_escaping_members[filter] PASSED
+tests/test_tarutil.py::test_rejects_escaping_members[fallback] PASSED
+
+=============================== warnings summary ===============================
+tests/test_tarutil.py::test_extracts_normal_members[fallback]
+  <checkout>/sforge/harness/tarutil.py:39: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.
+    tar.extractall(dest)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 34 passed, 1 warning in 0.89s =========================
+
+exit=0

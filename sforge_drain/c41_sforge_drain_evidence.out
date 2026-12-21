@@ -1,0 +1,613 @@
+upstream=7a20928e47fb41ec2cf8da7c8a3c8259322bc434
+python=3.12.12 os=Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.31
+backend=stub; Docker not used; clock virtual; no grader or agent API calls
+task_count=51 timeout_gt_900=30
+task_id timeout_sec game_mode
+ann_vector_search_qps 7800 False
+arc_compiler_runtime 1500 False
+carleson_formalization 2400 False
+combinatorial_games_formalization 2400 False
+dabic_gravity_inversion 21600 False
+dcss_dungeon_ai 1100 False
+exchange_core_throughput 2400 False
+ffmpeg_swscale_reimplementation 5400 False
+flt_regular_formalization 2400 False
+git_rewrite_in_zig 7200 False
+graph_node_classification 1800 False
+integer_compression_codec 2400 False
+jagua_nesting_optimization 1200 False
+lean_analysis_proofs 2400 False
+nethack_dungeon_agent 3600 False
+new_foundations_consistency 2400 False
+openrct2_theme_park_ai 2400 False
+openttd_transport_ai 3600 False
+ordinal_notation_well_foundedness 7200 False
+pfr_formalization 2400 False
+rust_multicrate_reconstruction 3600 False
+schemathesis_config_modernization 1800 False
+schemathesis_datagen_pipeline 1800 False
+schemathesis_reporting_observability 1800 False
+smt_solver 7200 False
+sphere_eversion_formalization 2400 False
+triangulation_coloring_optimization 1200 False
+vehicle_routing_time_windows 1200 False
+vibrating_path_graph_coloring 1200 False
+warehouse_forklift_routing 3600 False
+non_game_timeout_gt_900=30
+
+SOURCE 7a20928e47fb41ec2cf8da7c8a3c8259322bc434 sforge/harness/task_spec.py:182-190
+182:         ),
+183:         judge=JudgeSpec(
+184:             cmd=judge["cmd"],
+185:             timeout=judge.get("timeout_sec", 600),
+186:             direction=score.get("direction", "maximize"),
+187:             rescale=parse_rescale_spec(score.get("rescale")),
+188:             cpu_limit=judge.get("cpus"),
+189:             mem_limit=judge.get("memory"),
+190:             game_server_cmd=game.get("server_cmd"),
+
+SOURCE 7a20928e47fb41ec2cf8da7c8a3c8259322bc434 sforge/harness/judge_server.py:471-530
+471:     def submit(self, task_id: str, archive: bytes, run_id: str | None = None, round: str | None = None,
+472:                judge_cpu_limit: int | None = None, judge_mem_limit: str | None = None) -> str:
+473:         """Submit and grade asynchronously. Returns submission_id for polling."""
+474:         if task_id not in self.tasks:
+475:             raise ValueError(f"Unknown task: {task_id}")
+476: 
+477:         submission_id = uuid.uuid4().hex[:12]
+478:         log_run_id = run_id or submission_id
+479:         self.submissions[submission_id] = {
+480:             "status": SubmissionStatus.QUEUED,
+481:             "task_id": task_id,
+482:             "run_id": run_id,
+483:             "round": round,
+484:             "report": None,
+485:             "error": None,
+486:         }
+487:         self._record_submission(log_run_id, submission_id, task_id, round, None, None, status="running")
+488: 
+489:         thread = threading.Thread(
+490:             target=self._grade_worker,
+491:             args=(submission_id, task_id, archive, run_id, round,
+492:                   judge_cpu_limit, judge_mem_limit),
+493:             daemon=True,
+494:         )
+495:         thread.start()
+496:         return submission_id
+497: 
+498:     def _grade_worker(self, submission_id: str, task_id: str, archive: bytes,
+499:                       run_id: str | None = None, round: int | None = None,
+500:                       judge_cpu_limit: int | None = None, judge_mem_limit: str | None = None) -> None:
+501:         self.submissions[submission_id]["status"] = SubmissionStatus.RUNNING
+502:         try:
+503:             task_spec = self.tasks[task_id]
+504:             log_run_id = run_id or submission_id
+505:             sub_num = str(round) if round is not None else "1"
+506:             sub_log_dir = (
+507:                 self.config.log_dir / "runs" / log_run_id
+508:                 / task_id / "submissions" / sub_num
+509:             )
+510:             overrides: dict = {}
+511:             if judge_cpu_limit is not None:
+512:                 overrides["judge_cpu_limit"] = judge_cpu_limit
+513:             if judge_mem_limit is not None:
+514:                 overrides["judge_mem_limit"] = judge_mem_limit
+515:             config = replace(self.config, **overrides) if overrides else self.config
+516:             report = judge_submission(
+517:                 task_spec=task_spec,
+518:                 archive=archive,
+519:                 config=config,
+520:                 backend=self._get_backend(run_id, task_id),
+521:                 submission_id=submission_id,
+522:                 log_dir=sub_log_dir,
+523:             )
+524:             report_dict = report.to_dict()
+525:             self.submissions[submission_id]["status"] = SubmissionStatus.COMPLETED
+526:             self.submissions[submission_id]["report"] = report_dict
+527:             self._record_submission(log_run_id, submission_id, task_id, round, report_dict, None)
+528:         except Exception as e:
+529:             self.submissions[submission_id]["status"] = SubmissionStatus.ERROR
+530:             self.submissions[submission_id]["error"] = str(e)
+
+SOURCE 7a20928e47fb41ec2cf8da7c8a3c8259322bc434 sforge/harness/run_evaluation.py:130-133
+130: 
+131:     submitted_at = time.time()
+132:     timeout = timeout or task_spec.judge.timeout
+133: 
+
+SOURCE 7a20928e47fb41ec2cf8da7c8a3c8259322bc434 sforge/harness/run_evaluation.py:241-251
+241:         # 4. Run the grader. workdir matters for relative paths: docker
+242:         # defaults to the image WORKDIR but envd execs land in $HOME.
+243:         logger.info("Running grader...")
+244:         result = backend.exec_run_with_timeout(
+245:             handle,
+246:             ["/bin/bash", "-c", f"mkdir -p {CONTAINER_DIR} && {task_spec.judge.cmd}"],
+247:             timeout,
+248:             workdir=task_spec.cwd,
+249:         )
+250:         (log_dir / "judge_output.txt").write_text(result.output)
+251:         logger.info(f"Grader runtime: {result.elapsed_seconds:.2f}s, timed_out: {result.timed_out}")
+
+SOURCE 7a20928e47fb41ec2cf8da7c8a3c8259322bc434 sforge/harness/run_agent.py:350-379
+350:     """
+351:     ticks_log = log_dir / "auto_eval_ticks.log"
+352:     while True:
+353:         stop_event.wait(eval_interval)
+354:         if stop_event.is_set():
+355:             break
+356:         try:
+357:             archive = _extract_archive_from_container(
+358:                 backend, handle, task_spec, shutdown_event=stop_event,
+359:             )
+360:             if stop_event.is_set():
+361:                 break
+362:             resp = requests.post(
+363:                 f"{host_judge_url}/api/v1/submit",
+364:                 data={
+365:                     "token": session_token,
+366:                     "kind": "auto",
+367:                     "admin_secret": admin_secret,
+368:                 },
+369:                 files={"archive": ("archive.tar.gz", archive, "application/gzip")},
+370:                 timeout=120,
+371:             )
+372:             resp.raise_for_status()
+373:             data = resp.json()
+374:             ts = time.strftime("%Y-%m-%dT%H:%M:%S")
+375:             with open(ticks_log, "a") as f:
+376:                 f.write(f"[{ts}] submitted {len(archive)} bytes -> {data.get('submission_id', '?')} round={data.get('round_id', '?')}\n")
+377:         except Exception as e:
+378:             ts = time.strftime("%Y-%m-%dT%H:%M:%S")
+379:             try:
+
+SOURCE 7a20928e47fb41ec2cf8da7c8a3c8259322bc434 sforge/harness/run_agent.py:775-797
+775:         )
+776: 
+777:         # 7. Stop background threads before extracting final state
+778:         if auto_eval_stop is not None:
+779:             auto_eval_stop.set()
+780:             logger.info("Auto-eval thread stopped")
+781:         session_stop.set()
+782:         try:
+783:             _sync_agent_sessions(backend, handle, agent, log_dir)
+784:         except Exception as e:
+785:             logger.warning(f"Final session sync failed: {e}")
+786: 
+787:         # 8. Extract final archive (tar of submit_paths)
+788:         try:
+789:             final_archive = _extract_archive_from_container(
+790:                 backend, handle, task_spec,
+791:             )
+792:             (log_dir / "final_archive.tar.gz").write_bytes(final_archive)
+793:             logger.info(f"Final archive: {len(final_archive)} bytes")
+794:         except Exception as e:
+795:             logger.warning(f"Failed to extract final archive (container may have stopped): {e}")
+796:             final_archive = b""
+797: 
+
+SOURCE 7a20928e47fb41ec2cf8da7c8a3c8259322bc434 sforge/harness/run_agent.py:858-887
+858: 
+859:             # Drain pending judge evaluations before querying final results
+860:             drain_deadline = time.time() + 900
+861:             while time.time() < drain_deadline:
+862:                 try:
+863:                     h = requests.get(
+864:                         f"{host_judge_url}/api/v1/history",
+865:                         params={"token": session_token, "admin_secret": admin_secret},
+866:                         timeout=10,
+867:                     ).json()
+868:                     pending = [e for e in h.get("entries", []) if e.get("status") in ("running", "queued")]
+869:                     if not pending:
+870:                         break
+871:                     logger.info(f"Draining {len(pending)} pending judge evals...")
+872:                 except Exception:
+873:                     break
+874:                 time.sleep(15)
+875:             else:
+876:                 logger.warning("Drain timed out after 15 min; some reports may be missing.")
+877: 
+878:             # Query Judge Server for authoritative results (with admin_secret to get full history)
+879:             try:
+880:                 history_resp = requests.get(
+881:                     f"{host_judge_url}/api/v1/history",
+882:                     params={"token": session_token, "admin_secret": admin_secret},
+883:                     timeout=10,
+884:                 )
+885:                 history_resp.raise_for_status()
+886:                 history = history_resp.json()
+887:             except Exception:
+patched_runner_sha256=23efaa71a00d94975a4af92571015ff68e4faa528863a37efecd1695fb9cc403
+test_sha256=170d16e98e6a2a9d0838b28115a323ec30f22c0553bdb4ff835d8bd5ba0ddf8a
+
+RUN old: python -m pytest tests/ -v -s
+============================= test session starts ==============================
+platform linux -- Python 3.12.12, pytest-9.0.2, pluggy-1.6.0 -- python
+cachedir: .pytest_cache
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: asyncio-1.3.0, anyio-4.13.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 34 items
+
+tests/test_blobs.py::test_image_keys_use_the_benchmark_name PASSED
+tests/test_blobs.py::test_image_key_ignores_whether_blob_is_downloaded PASSED
+tests/test_blobs.py::test_ensure_blobs_downloads_and_verifies PASSED
+tests/test_blobs.py::test_missing_blob_download_failure_is_a_build_error PASSED
+tests/test_blobs.py::test_blob_url_defaults_to_the_benchmark PASSED
+tests/test_e2b_providers.py::test_unknown_provider_rejected PASSED
+tests/test_e2b_providers.py::test_official_create_kwargs_are_secure PASSED
+tests/test_e2b_providers.py::test_vefaas_create_kwargs_and_metadata_cap PASSED
+tests/test_e2b_providers.py::test_vefaas_harvests_image_env_and_reinjects_per_exec PASSED
+tests/test_e2b_providers.py::test_official_skips_harvest PASSED
+tests/test_e2b_providers.py::test_vefaas_lists_by_function_id PASSED
+tests/test_e2b_providers.py::test_isolation_follows_provider PASSED
+tests/test_e2b_providers.py::test_service_endpoint_without_traffic_token PASSED
+tests/test_e2b_providers.py::test_vefaas_image_exists_without_template_api PASSED
+tests/test_judge_network.py::test_judge_is_offline_unless_the_task_asks PASSED
+tests/test_judge_network.py::test_docker_offline_container_has_no_network PASSED
+tests/test_llm_gateway.py::test_stream_forwarding_key_swap_and_late_usage PASSED
+tests/test_llm_gateway.py::test_json_response_and_totals PASSED
+tests/test_llm_gateway.py::test_invalid_token PASSED
+tests/test_llm_gateway.py::test_normalize_responses_api PASSED
+tests/test_llm_gateway.py::test_route_through_gateway_rewrites_env PASSED
+tests/test_llm_gateway.py::test_make_client_bypasses_no_proxy_hosts PASSED
+tests/test_resources.py::test_resource_env_reports_only_known_limits PASSED
+tests/test_resources.py::test_task_toml_limits PASSED
+tests/test_run_agent_drain.py::test_run_agent_drain[late] 
+Stopping container, please wait... (Ctrl+C disabled during cleanup)
+timeout=1200 finish=[1050] wait=900 score=None statuses=['running']
+FAILED
+tests/test_run_agent_drain.py::test_run_agent_drain[concurrent-with-overhead] 
+Stopping container, please wait... (Ctrl+C disabled during cleanup)
+timeout=1200 finish=[600, 1230] wait=900 score=80.0 statuses=['completed', 'running']
+FAILED
+tests/test_run_agent_drain.py::test_run_agent_drain[floor] 
+Stopping container, please wait... (Ctrl+C disabled during cleanup)
+timeout=600 finish=[750] wait=750 score=80.0 statuses=['completed']
+PASSED
+tests/test_run_agent_drain.py::test_run_agent_drain[empty] 
+Stopping container, please wait... (Ctrl+C disabled during cleanup)
+timeout=600 finish=[] wait=0 score=None statuses=[]
+PASSED
+tests/test_run_agent_drain.py::test_run_agent_drain[short-stuck] 
+Stopping container, please wait... (Ctrl+C disabled during cleanup)
+timeout=600 finish=[10000] wait=900 score=None statuses=['running']
+PASSED
+tests/test_run_agent_drain.py::test_run_agent_drain[long-stuck] 
+Stopping container, please wait... (Ctrl+C disabled during cleanup)
+timeout=1200 finish=[10000] wait=900 score=None statuses=['running']
+FAILED
+tests/test_tarutil.py::test_extracts_normal_members[filter] PASSED
+tests/test_tarutil.py::test_extracts_normal_members[fallback] PASSED
+tests/test_tarutil.py::test_rejects_escaping_members[filter] PASSED
+tests/test_tarutil.py::test_rejects_escaping_members[fallback] PASSED
+
+=================================== FAILURES ===================================
+__________________________ test_run_agent_drain[late] __________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7da3227b7740>
+tmp_path = PosixPath('/tmp/pytest-of-alex/pytest-103/test_run_agent_drain_late_0')
+judge_timeout = 1200, finish_times = [1050], expected_score = 80.0
+expected_wait = 1050
+
+    @pytest.mark.parametrize(
+        "judge_timeout,finish_times,expected_score,expected_wait",
+        [
+            (1200, [1050], 80.0, 1050),
+            (1200, [600, 1230], 80.0, 1230),
+            (600, [750], 80.0, 750),
+            (600, [], None, 0),
+            (600, [10000], None, 900),
+            (1200, [10000], None, 1260),
+        ],
+        ids=["late", "concurrent-with-overhead", "floor", "empty", "short-stuck", "long-stuck"],
+    )
+    def test_run_agent_drain(
+        monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+        judge_timeout: int, finish_times: list[int],
+        expected_score: float | None, expected_wait: int,
+    ) -> None:
+        now = 0
+    
+        def sleep(seconds: int) -> None:
+            nonlocal now
+            now += seconds
+    
+        monkeypatch.setattr(runner, "time", SimpleNamespace(time=lambda: now, sleep=sleep))
+        monkeypatch.setattr(runner, "_build_agent_env", lambda *args: {})
+        monkeypatch.setattr(runner, "_install_tools", Mock())
+        monkeypatch.setattr(runner, "_sync_agent_sessions", Mock())
+        monkeypatch.setattr(runner, "_session_sync_loop", Mock())
+        monkeypatch.setattr(runner, "_extract_archive_from_container", lambda *args: b"archive")
+        monkeypatch.setattr(runner, "get_admin_secret", lambda *args: "test-secret")
+    
+        def get(url: str, **kwargs) -> Mock:
+            if url.endswith("/usage"):
+                return Mock(json=lambda: {})
+            assert url.endswith("/history")
+            entries = [
+                {"status": "completed" if now >= finish else "running"}
+                for finish in finish_times
+            ]
+            score = 80.0 if any(now >= finish for finish in finish_times) else None
+            return Mock(json=lambda: {
+                "entries": entries, "best_score": score, "best_score_0_100": score,
+                "agent_submissions": len(entries), "auto_submissions": 0,
+            })
+    
+        post = Mock(return_value=Mock(json=lambda: {"token": "test-token"}))
+        monkeypatch.setattr(runner.requests, "get", get)
+        monkeypatch.setattr(runner.requests, "post", post)
+        backend = Mock(backend_name="stub", uses_hostname_egress=True, public_dns=None)
+        backend.exec_run_with_timeout.return_value = SimpleNamespace(
+            output="agent finished", elapsed_seconds=1, timed_out=False,
+        )
+        agent = Mock(timeout=1, resume_cmd=None, api_base_env=None, default_api_base_url=None)
+        agent.format_run_cmd.return_value = "true"
+        task = SimpleNamespace(
+            task_id="drain-test", work_image_key="work", judge_image_key="judge",
+            game_mode=False, cwd="/workspace", submit_paths=["."],
+            work=WorkSpec(instruction="test"), judge=JudgeSpec(cmd="true", timeout=judge_timeout),
+        )
+        result = runner.run_agent(
+            task, agent, SForgeConfig(log_dir=tmp_path), backend, "test-run",
+            disable_auto_eval=True, disable_auto_resume=True,
+        )
+        history_path = tmp_path / "runs/test-run/drain-test/run_history.json"
+        assert history_path.exists(), result.agent_output
+        history = json.loads(history_path.read_text())
+        print(f"timeout={judge_timeout} finish={finish_times} wait={now} "
+              f"score={result.best_score} statuses={[e['status'] for e in history['entries']]}")
+        assert result.archive == b"archive"
+>       assert result.best_score == expected_score
+E       AssertionError: assert None == 80.0
+E        +  where None = RunResult(archive=b'archive', best_score_0_100=None, best_score=None, best_round='', total_rounds=1, agent_submissions=1, auto_submissions=0, agent_output='agent finished', timed_out=False, runtime_seconds=1.0, resume_count=0, usage={}).best_score
+
+tests/test_run_agent_drain.py:101: AssertionError
+________________ test_run_agent_drain[concurrent-with-overhead] ________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7da322786db0>
+tmp_path = PosixPath('/tmp/pytest-of-alex/pytest-103/test_run_agent_drain_concurren0')
+judge_timeout = 1200, finish_times = [600, 1230], expected_score = 80.0
+expected_wait = 1230
+
+    @pytest.mark.parametrize(
+        "judge_timeout,finish_times,expected_score,expected_wait",
+        [
+            (1200, [1050], 80.0, 1050),
+            (1200, [600, 1230], 80.0, 1230),
+            (600, [750], 80.0, 750),
+            (600, [], None, 0),
+            (600, [10000], None, 900),
+            (1200, [10000], None, 1260),
+        ],
+        ids=["late", "concurrent-with-overhead", "floor", "empty", "short-stuck", "long-stuck"],
+    )
+    def test_run_agent_drain(
+        monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+        judge_timeout: int, finish_times: list[int],
+        expected_score: float | None, expected_wait: int,
+    ) -> None:
+        now = 0
+    
+        def sleep(seconds: int) -> None:
+            nonlocal now
+            now += seconds
+    
+        monkeypatch.setattr(runner, "time", SimpleNamespace(time=lambda: now, sleep=sleep))
+        monkeypatch.setattr(runner, "_build_agent_env", lambda *args: {})
+        monkeypatch.setattr(runner, "_install_tools", Mock())
+        monkeypatch.setattr(runner, "_sync_agent_sessions", Mock())
+        monkeypatch.setattr(runner, "_session_sync_loop", Mock())
+        monkeypatch.setattr(runner, "_extract_archive_from_container", lambda *args: b"archive")
+        monkeypatch.setattr(runner, "get_admin_secret", lambda *args: "test-secret")
+    
+        def get(url: str, **kwargs) -> Mock:
+            if url.endswith("/usage"):
+                return Mock(json=lambda: {})
+            assert url.endswith("/history")
+            entries = [
+                {"status": "completed" if now >= finish else "running"}
+                for finish in finish_times
+            ]
+            score = 80.0 if any(now >= finish for finish in finish_times) else None
+            return Mock(json=lambda: {
+                "entries": entries, "best_score": score, "best_score_0_100": score,
+                "agent_submissions": len(entries), "auto_submissions": 0,
+            })
+    
+        post = Mock(return_value=Mock(json=lambda: {"token": "test-token"}))
+        monkeypatch.setattr(runner.requests, "get", get)
+        monkeypatch.setattr(runner.requests, "post", post)
+        backend = Mock(backend_name="stub", uses_hostname_egress=True, public_dns=None)
+        backend.exec_run_with_timeout.return_value = SimpleNamespace(
+            output="agent finished", elapsed_seconds=1, timed_out=False,
+        )
+        agent = Mock(timeout=1, resume_cmd=None, api_base_env=None, default_api_base_url=None)
+        agent.format_run_cmd.return_value = "true"
+        task = SimpleNamespace(
+            task_id="drain-test", work_image_key="work", judge_image_key="judge",
+            game_mode=False, cwd="/workspace", submit_paths=["."],
+            work=WorkSpec(instruction="test"), judge=JudgeSpec(cmd="true", timeout=judge_timeout),
+        )
+        result = runner.run_agent(
+            task, agent, SForgeConfig(log_dir=tmp_path), backend, "test-run",
+            disable_auto_eval=True, disable_auto_resume=True,
+        )
+        history_path = tmp_path / "runs/test-run/drain-test/run_history.json"
+        assert history_path.exists(), result.agent_output
+        history = json.loads(history_path.read_text())
+        print(f"timeout={judge_timeout} finish={finish_times} wait={now} "
+              f"score={result.best_score} statuses={[e['status'] for e in history['entries']]}")
+        assert result.archive == b"archive"
+        assert result.best_score == expected_score
+        assert result.best_score_0_100 == expected_score
+>       assert now == expected_wait
+E       assert 900 == 1230
+
+tests/test_run_agent_drain.py:103: AssertionError
+_______________________ test_run_agent_drain[long-stuck] _______________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7da3227b68a0>
+tmp_path = PosixPath('/tmp/pytest-of-alex/pytest-103/test_run_agent_drain_long_stuc0')
+judge_timeout = 1200, finish_times = [10000], expected_score = None
+expected_wait = 1260
+
+    @pytest.mark.parametrize(
+        "judge_timeout,finish_times,expected_score,expected_wait",
+        [
+            (1200, [1050], 80.0, 1050),
+            (1200, [600, 1230], 80.0, 1230),
+            (600, [750], 80.0, 750),
+            (600, [], None, 0),
+            (600, [10000], None, 900),
+            (1200, [10000], None, 1260),
+        ],
+        ids=["late", "concurrent-with-overhead", "floor", "empty", "short-stuck", "long-stuck"],
+    )
+    def test_run_agent_drain(
+        monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+        judge_timeout: int, finish_times: list[int],
+        expected_score: float | None, expected_wait: int,
+    ) -> None:
+        now = 0
+    
+        def sleep(seconds: int) -> None:
+            nonlocal now
+            now += seconds
+    
+        monkeypatch.setattr(runner, "time", SimpleNamespace(time=lambda: now, sleep=sleep))
+        monkeypatch.setattr(runner, "_build_agent_env", lambda *args: {})
+        monkeypatch.setattr(runner, "_install_tools", Mock())
+        monkeypatch.setattr(runner, "_sync_agent_sessions", Mock())
+        monkeypatch.setattr(runner, "_session_sync_loop", Mock())
+        monkeypatch.setattr(runner, "_extract_archive_from_container", lambda *args: b"archive")
+        monkeypatch.setattr(runner, "get_admin_secret", lambda *args: "test-secret")
+    
+        def get(url: str, **kwargs) -> Mock:
+            if url.endswith("/usage"):
+                return Mock(json=lambda: {})
+            assert url.endswith("/history")
+            entries = [
+                {"status": "completed" if now >= finish else "running"}
+                for finish in finish_times
+            ]
+            score = 80.0 if any(now >= finish for finish in finish_times) else None
+            return Mock(json=lambda: {
+                "entries": entries, "best_score": score, "best_score_0_100": score,
+                "agent_submissions": len(entries), "auto_submissions": 0,
+            })
+    
+        post = Mock(return_value=Mock(json=lambda: {"token": "test-token"}))
+        monkeypatch.setattr(runner.requests, "get", get)
+        monkeypatch.setattr(runner.requests, "post", post)
+        backend = Mock(backend_name="stub", uses_hostname_egress=True, public_dns=None)
+        backend.exec_run_with_timeout.return_value = SimpleNamespace(
+            output="agent finished", elapsed_seconds=1, timed_out=False,
+        )
+        agent = Mock(timeout=1, resume_cmd=None, api_base_env=None, default_api_base_url=None)
+        agent.format_run_cmd.return_value = "true"
+        task = SimpleNamespace(
+            task_id="drain-test", work_image_key="work", judge_image_key="judge",
+            game_mode=False, cwd="/workspace", submit_paths=["."],
+            work=WorkSpec(instruction="test"), judge=JudgeSpec(cmd="true", timeout=judge_timeout),
+        )
+        result = runner.run_agent(
+            task, agent, SForgeConfig(log_dir=tmp_path), backend, "test-run",
+            disable_auto_eval=True, disable_auto_resume=True,
+        )
+        history_path = tmp_path / "runs/test-run/drain-test/run_history.json"
+        assert history_path.exists(), result.agent_output
+        history = json.loads(history_path.read_text())
+        print(f"timeout={judge_timeout} finish={finish_times} wait={now} "
+              f"score={result.best_score} statuses={[e['status'] for e in history['entries']]}")
+        assert result.archive == b"archive"
+        assert result.best_score == expected_score
+        assert result.best_score_0_100 == expected_score
+>       assert now == expected_wait
+E       assert 900 == 1260
+
+tests/test_run_agent_drain.py:103: AssertionError
+=============================== warnings summary ===============================
+tests/test_tarutil.py::test_extracts_normal_members[fallback]
+  <checkout>/sforge/harness/tarutil.py:39: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.
+    tar.extractall(dest)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_run_agent_drain.py::test_run_agent_drain[late] - AssertionE...
+FAILED tests/test_run_agent_drain.py::test_run_agent_drain[concurrent-with-overhead]
+FAILED tests/test_run_agent_drain.py::test_run_agent_drain[long-stuck] - asse...
+=================== 3 failed, 31 passed, 1 warning in 1.35s ====================
+exit=1
+
+RUN new: python -m pytest tests/ -v -s
+============================= test session starts ==============================
+platform linux -- Python 3.12.12, pytest-9.0.2, pluggy-1.6.0 -- python
+cachedir: .pytest_cache
+rootdir: <checkout>
+configfile: pyproject.toml
+plugins: asyncio-1.3.0, anyio-4.13.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 34 items
+
+tests/test_blobs.py::test_image_keys_use_the_benchmark_name PASSED
+tests/test_blobs.py::test_image_key_ignores_whether_blob_is_downloaded PASSED
+tests/test_blobs.py::test_ensure_blobs_downloads_and_verifies PASSED
+tests/test_blobs.py::test_missing_blob_download_failure_is_a_build_error PASSED
+tests/test_blobs.py::test_blob_url_defaults_to_the_benchmark PASSED
+tests/test_e2b_providers.py::test_unknown_provider_rejected PASSED
+tests/test_e2b_providers.py::test_official_create_kwargs_are_secure PASSED
+tests/test_e2b_providers.py::test_vefaas_create_kwargs_and_metadata_cap PASSED
+tests/test_e2b_providers.py::test_vefaas_harvests_image_env_and_reinjects_per_exec PASSED
+tests/test_e2b_providers.py::test_official_skips_harvest PASSED
+tests/test_e2b_providers.py::test_vefaas_lists_by_function_id PASSED
+tests/test_e2b_providers.py::test_isolation_follows_provider PASSED
+tests/test_e2b_providers.py::test_service_endpoint_without_traffic_token PASSED
+tests/test_e2b_providers.py::test_vefaas_image_exists_without_template_api PASSED
+tests/test_judge_network.py::test_judge_is_offline_unless_the_task_asks PASSED
+tests/test_judge_network.py::test_docker_offline_container_has_no_network PASSED
+tests/test_llm_gateway.py::test_stream_forwarding_key_swap_and_late_usage PASSED
+tests/test_llm_gateway.py::test_json_response_and_totals PASSED
+tests/test_llm_gateway.py::test_invalid_token PASSED
+tests/test_llm_gateway.py::test_normalize_responses_api PASSED
+tests/test_llm_gateway.py::test_route_through_gateway_rewrites_env PASSED
+tests/test_llm_gateway.py::test_make_client_bypasses_no_proxy_hosts PASSED
+tests/test_resources.py::test_resource_env_reports_only_known_limits PASSED
+tests/test_resources.py::test_task_toml_limits PASSED
+tests/test_run_agent_drain.py::test_run_agent_drain[late] 
+Stopping container, please wait... (Ctrl+C disabled during cleanup)
+timeout=1200 finish=[1050] wait=1050 score=80.0 statuses=['completed']
+PASSED
+tests/test_run_agent_drain.py::test_run_agent_drain[concurrent-with-overhead] 
+Stopping container, please wait... (Ctrl+C disabled during cleanup)
+timeout=1200 finish=[600, 1230] wait=1230 score=80.0 statuses=['completed', 'completed']
+PASSED
+tests/test_run_agent_drain.py::test_run_agent_drain[floor] 
+Stopping container, please wait... (Ctrl+C disabled during cleanup)
+timeout=600 finish=[750] wait=750 score=80.0 statuses=['completed']
+PASSED
+tests/test_run_agent_drain.py::test_run_agent_drain[empty] 
+Stopping container, please wait... (Ctrl+C disabled during cleanup)
+timeout=600 finish=[] wait=0 score=None statuses=[]
+PASSED
+tests/test_run_agent_drain.py::test_run_agent_drain[short-stuck] 
+Stopping container, please wait... (Ctrl+C disabled during cleanup)
+timeout=600 finish=[10000] wait=900 score=None statuses=['running']
+PASSED
+tests/test_run_agent_drain.py::test_run_agent_drain[long-stuck] 
+Stopping container, please wait... (Ctrl+C disabled during cleanup)
+timeout=1200 finish=[10000] wait=1260 score=None statuses=['running']
+PASSED
+tests/test_tarutil.py::test_extracts_normal_members[filter] PASSED
+tests/test_tarutil.py::test_extracts_normal_members[fallback] PASSED
+tests/test_tarutil.py::test_rejects_escaping_members[filter] PASSED
+tests/test_tarutil.py::test_rejects_escaping_members[fallback] PASSED
+
+=============================== warnings summary ===============================
+tests/test_tarutil.py::test_extracts_normal_members[fallback]
+  <checkout>/sforge/harness/tarutil.py:39: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.
+    tar.extractall(dest)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 34 passed, 1 warning in 0.89s =========================
+exit=0
