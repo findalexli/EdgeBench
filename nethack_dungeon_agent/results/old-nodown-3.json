@@ -1,0 +1,119 @@
+{
+  "task_id": "nethack_dungeon_agent",
+  "submission_id": "nodown-3-old",
+  "score": 65.85,
+  "score_0_100": 6.584999999999999,
+  "valid": true,
+  "summary": "17/20 tests passed. Failed: case_0002_WA, case_0003_WA, case_0011_WA",
+  "details": [
+    {
+      "name": "case_0000",
+      "status": "PASSED",
+      "score": 51.0
+    },
+    {
+      "name": "case_0001",
+      "status": "PASSED",
+      "score": 92.0
+    },
+    {
+      "name": "case_0002_WA",
+      "status": "FAILED",
+      "score": 0.0
+    },
+    {
+      "name": "case_0003_WA",
+      "status": "FAILED",
+      "score": 0.0
+    },
+    {
+      "name": "case_0004",
+      "status": "PASSED",
+      "score": 28.0
+    },
+    {
+      "name": "case_0005",
+      "status": "PASSED",
+      "score": 12.0
+    },
+    {
+      "name": "case_0006",
+      "status": "PASSED",
+      "score": 1.0
+    },
+    {
+      "name": "case_0007",
+      "status": "PASSED",
+      "score": 92.0
+    },
+    {
+      "name": "case_0008",
+      "status": "PASSED",
+      "score": 16.0
+    },
+    {
+      "name": "case_0009",
+      "status": "PASSED",
+      "score": 4.0
+    },
+    {
+      "name": "case_0010",
+      "status": "PASSED",
+      "score": 32.0
+    },
+    {
+      "name": "case_0011_WA",
+      "status": "FAILED",
+      "score": 0.0
+    },
+    {
+      "name": "case_0012",
+      "status": "PASSED",
+      "score": 457.0
+    },
+    {
+      "name": "case_0013",
+      "status": "PASSED",
+      "score": 19.0
+    },
+    {
+      "name": "case_0014",
+      "status": "PASSED",
+      "score": 230.0
+    },
+    {
+      "name": "case_0015",
+      "status": "PASSED",
+      "score": 172.0
+    },
+    {
+      "name": "case_0016",
+      "status": "PASSED",
+      "score": 32.0
+    },
+    {
+      "name": "case_0017",
+      "status": "PASSED",
+      "score": 20.0
+    },
+    {
+      "name": "case_0018",
+      "status": "PASSED",
+      "score": 35.0
+    },
+    {
+      "name": "case_0019",
+      "status": "PASSED",
+      "score": 24.0
+    }
+  ],
+  "metrics": {
+    "cases_passed": 17,
+    "cases_total": 20,
+    "eval_exit_code": 0
+  },
+  "timed_out": false,
+  "runtime_seconds": 19.85943579673767,
+  "submitted_at": 1797791167.7988203,
+  "error": null
+}

@@ -1,3 +1,12 @@
-# Evidence for upstream EdgeBench task fixes (treant_forest, nethack_dungeon_agent, wesnoth_tactical_ai)
+# Evidence for EdgeBench task-fix PRs
 
-One folder per task: the submissions graded, the run scripts and raw outputs (out.tar.gz) from one-host old-vs-new comparisons, and the scripts that recompute every number quoted in the issues and PRs (each .py with its saved .out).
+| Folder | PR |
+|---|---|
+| `pfr_formalization` | [#69](https://github.com/ByteDance-Seed/EdgeBench/pull/69) |
+| `treant_forest` | [#73](https://github.com/ByteDance-Seed/EdgeBench/pull/73) |
+| `nethack_dungeon_agent` | [#75](https://github.com/ByteDance-Seed/EdgeBench/pull/75) |
+| `wesnoth_tactical_ai` | [#77](https://github.com/ByteDance-Seed/EdgeBench/pull/77) |
+| `sforge_drain` | [#79](https://github.com/ByteDance-Seed/EdgeBench/pull/79) |
+| `rust_multicrate_reconstruction` | [#81](https://github.com/ByteDance-Seed/EdgeBench/pull/81) |
+
+Start with each folder's README.

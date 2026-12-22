@@ -1,0 +1,17 @@
+Full judge, outputs regenerated for each grading, n=2 per judge
+| Submission | Old raw | New raw | Old /100 | New /100 |
+|---|---|---|---|---|
+| agent1 | 91007 | 164473 | 20.70 | 38.91 |
+| agent10 | 91984-92092 | 158659-162163 | 20.94-20.97 | 37.47-38.34 |
+| agent33 | 90046 | 148101-164488 | 20.46 | 34.85-38.92 |
+| agent40 | 92178-92304 | 161569-165481 | 20.99-21.02 | 38.19-39.16 |
+| greedy | 17960 | 17960 | 3.04 | 3.04 |
+| invalid | 0 | 0 | 0.00 | 0.00 |
+| starter | 3418 | 3418 | 0.00 | 0.00 |
+
+Same output bytes replayed under both turn caps
+| Submission | Output sets (distinct) | Old raw | New raw | Old /100 | New /100 | Gain |
+|---|---|---|---|---|---|---|
+| auto6-grid | 5 (1) | 73442 | 141895 | 16.44 | 33.32 | 16.88 |
+| agent1 | 5 (1) | 91007 | 164473 | 20.70 | 38.91 | 18.21 |
+| agent10 | 5 (5) | 92079-92304 | 155106-166086 | 20.96-21.02 | 36.59-39.31 | 15.63-18.29 |
