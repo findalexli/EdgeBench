@@ -2,6 +2,7 @@
 
 | Folder | PR |
 |---|---|
+| `juliet_vulnerability_analyzer` | [#55](https://github.com/ByteDance-Seed/EdgeBench/pull/55) |
 | `pfr_formalization` | [#69](https://github.com/ByteDance-Seed/EdgeBench/pull/69) |
 | `treant_forest` | [#73](https://github.com/ByteDance-Seed/EdgeBench/pull/73) |
 | `nethack_dungeon_agent` | [#75](https://github.com/ByteDance-Seed/EdgeBench/pull/75) |
