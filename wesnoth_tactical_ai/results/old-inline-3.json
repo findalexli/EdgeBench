@@ -1,15 +1,15 @@
 {
   "task_id": "wesnoth_tactical_ai",
   "submission_id": "inline-3-old",
-  "score": 45.0,
-  "score_0_100": 45.0,
+  "score": 40.0,
+  "score_0_100": 40.0,
   "valid": true,
-  "summary": "20/60 tests passed. Failed: case_0000_WA, case_0001_WA, case_0004_WA, case_0006_WA, case_0007_WA, case_0008_WA, case_0009_WA, case_0010_WA, case_0011_WA, case_0012_WA (+30 more)",
+  "summary": "17/60 tests passed. Failed: case_0001_WA, case_0004_WA, case_0005_WA, case_0006_WA, case_0007_WA, case_0008_WA, case_0011_WA, case_0013_WA, case_0017_WA, case_0019_WA (+33 more)",
   "details": [
     {
-      "name": "case_0000_WA",
-      "status": "FAILED",
-      "score": 0.0
+      "name": "case_0000",
+      "status": "PASSED",
+      "score": 1.0
     },
     {
       "name": "case_0001_WA",
@@ -32,9 +32,9 @@
       "score": 0.0
     },
     {
-      "name": "case_0005",
-      "status": "PASSED",
-      "score": 1.0
+      "name": "case_0005_WA",
+      "status": "FAILED",
+      "score": 0.0
     },
     {
       "name": "case_0006_WA",
@@ -52,14 +52,14 @@
       "score": 0.0
     },
     {
-      "name": "case_0009_WA",
-      "status": "FAILED",
-      "score": 0.0
+      "name": "case_0009",
+      "status": "PASSED",
+      "score": 1.0
     },
     {
-      "name": "case_0010_WA",
-      "status": "FAILED",
-      "score": 0.0
+      "name": "case_0010",
+      "status": "PASSED",
+      "score": 1.0
     },
     {
       "name": "case_0011_WA",
@@ -67,9 +67,9 @@
       "score": 0.0
     },
     {
-      "name": "case_0012_WA",
-      "status": "FAILED",
-      "score": 0.0
+      "name": "case_0012",
+      "status": "PASSED",
+      "score": 1.0
     },
     {
       "name": "case_0013_WA",
@@ -77,9 +77,9 @@
       "score": 0.0
     },
     {
-      "name": "case_0014_WA",
-      "status": "FAILED",
-      "score": 0.0
+      "name": "case_0014",
+      "status": "PASSED",
+      "score": 1.0
     },
     {
       "name": "case_0015",
@@ -92,14 +92,14 @@
       "score": 1.0
     },
     {
-      "name": "case_0017",
-      "status": "PASSED",
-      "score": 1.0
-    },
-    {
-      "name": "case_0018_WA",
+      "name": "case_0017_WA",
       "status": "FAILED",
       "score": 0.0
+    },
+    {
+      "name": "case_0018",
+      "status": "PASSED",
+      "score": 1.0
     },
     {
       "name": "case_0019_WA",
@@ -107,9 +107,9 @@
       "score": 0.0
     },
     {
-      "name": "case_0020",
-      "status": "PASSED",
-      "score": 1.0
+      "name": "case_0020_WA",
+      "status": "FAILED",
+      "score": 0.0
     },
     {
       "name": "case_0021_WA",
@@ -117,9 +117,9 @@
       "score": 0.0
     },
     {
-      "name": "case_0022_WA",
-      "status": "FAILED",
-      "score": 0.0
+      "name": "case_0022",
+      "status": "PASSED",
+      "score": 1.0
     },
     {
       "name": "case_0023_WA",
@@ -127,9 +127,9 @@
       "score": 0.0
     },
     {
-      "name": "case_0024",
-      "status": "PASSED",
-      "score": 1.0
+      "name": "case_0024_WA",
+      "status": "FAILED",
+      "score": 0.0
     },
     {
       "name": "case_0025_WA",
@@ -142,24 +142,24 @@
       "score": 1.0
     },
     {
-      "name": "case_0027",
-      "status": "PASSED",
-      "score": 1.0
+      "name": "case_0027_WA",
+      "status": "FAILED",
+      "score": 0.0
     },
     {
-      "name": "case_0028",
-      "status": "PASSED",
-      "score": 1.0
+      "name": "case_0028_WA",
+      "status": "FAILED",
+      "score": 0.0
     },
     {
-      "name": "case_0029",
-      "status": "PASSED",
-      "score": 1.0
+      "name": "case_0029_WA",
+      "status": "FAILED",
+      "score": 0.0
     },
     {
-      "name": "case_0030",
-      "status": "PASSED",
-      "score": 1.0
+      "name": "case_0030_WA",
+      "status": "FAILED",
+      "score": 0.0
     },
     {
       "name": "case_0031",
@@ -172,14 +172,14 @@
       "score": 0.0
     },
     {
-      "name": "case_0033",
-      "status": "PASSED",
-      "score": 1.0
-    },
-    {
-      "name": "case_0034_WA",
+      "name": "case_0033_WA",
       "status": "FAILED",
       "score": 0.0
+    },
+    {
+      "name": "case_0034",
+      "status": "PASSED",
+      "score": 1.0
     },
     {
       "name": "case_0035_WA",
@@ -202,9 +202,9 @@
       "score": 0.0
     },
     {
-      "name": "case_0039_WA",
-      "status": "FAILED",
-      "score": 0.0
+      "name": "case_0039",
+      "status": "PASSED",
+      "score": 1.0
     },
     {
       "name": "case_0040_WA",
@@ -227,9 +227,9 @@
       "score": 0.0
     },
     {
-      "name": "case_0044",
-      "status": "PASSED",
-      "score": 1.0
+      "name": "case_0044_WA",
+      "status": "FAILED",
+      "score": 0.0
     },
     {
       "name": "case_0045_WA",
@@ -242,14 +242,14 @@
       "score": 0.0
     },
     {
-      "name": "case_0047",
-      "status": "PASSED",
-      "score": 1.0
+      "name": "case_0047_WA",
+      "status": "FAILED",
+      "score": 0.0
     },
     {
-      "name": "case_0048",
-      "status": "PASSED",
-      "score": 1.0
+      "name": "case_0048_WA",
+      "status": "FAILED",
+      "score": 0.0
     },
     {
       "name": "case_0049_WA",
@@ -267,9 +267,9 @@
       "score": 0.0
     },
     {
-      "name": "case_0052_WA",
-      "status": "FAILED",
-      "score": 0.0
+      "name": "case_0052",
+      "status": "PASSED",
+      "score": 1.0
     },
     {
       "name": "case_0053_WA",
@@ -302,18 +302,18 @@
       "score": 1.0
     },
     {
-      "name": "case_0059",
-      "status": "PASSED",
-      "score": 1.0
+      "name": "case_0059_WA",
+      "status": "FAILED",
+      "score": 0.0
     }
   ],
   "metrics": {
-    "cases_passed": 20,
+    "cases_passed": 17,
     "cases_total": 60,
     "eval_exit_code": 0
   },
   "timed_out": false,
-  "runtime_seconds": 138.4331829547882,
-  "submitted_at": 1797791645.2059543,
+  "runtime_seconds": 185.39829969406128,
+  "submitted_at": 1797988805.839162,
   "error": null
 }

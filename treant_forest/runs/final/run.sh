@@ -1,13 +1,13 @@
 #!/bin/bash
 # treant_forest: real runs at the turn cap; old vs linear rescale; tester without the cap as a measurement.
-# Judge built from source: EdgeBench community @ 1187e2ca503d5ba3b4d23a50e7851f730a8126de.
+# Judge built from source: EdgeBench community @ 7a20928e47fb41ec2cf8da7c8a3c8259322bc434.
 set -uo pipefail
-T=treant_forest; SHA=1187e2ca503d5ba3b4d23a50e7851f730a8126de; O=/job/out; mkdir -p $O/g; cd /job
+T=treant_forest; SHA=7a20928e47fb41ec2cf8da7c8a3c8259322bc434; O=/job/out; mkdir -p $O/g; cd /job
 START=$(date +%s); LIMIT=$(cat /job/limit)
 { nproc; free -m; df -h /; date -u; docker version --format '{{.Server.Version}}'; } >$O/env.txt 2>&1
 ( while true; do echo "$(date -u +%T) $(df -m / | tail -n 1)"; sleep 30; done ) >$O/df.log 2>&1 &
 curl -LsSf https://astral.sh/uv/install.sh | sh >$O/uv.log 2>&1; export PATH=$HOME/.local/bin:$PATH
-git clone -q --filter=blob:none --no-checkout -b community https://github.com/ByteDance-Seed/EdgeBench.git base >$O/clone.log 2>&1
+git clone -q --filter=blob:none --no-checkout -b main https://github.com/ByteDance-Seed/EdgeBench.git base >$O/clone.log 2>&1
 ( cd base && git sparse-checkout set --no-cone '/*.md' '/tools/' '/pyproject.toml' '/README*' '/LICENSE' '/sforge/' '/edgebench/benchmark.toml' '/edgebench/bases/' "/edgebench/tasks/$T/" && git checkout -q $SHA ) >>$O/clone.log 2>&1 || { echo clone-failed; exit 2; }
 git -C base rev-parse HEAD >$O/head.txt
 uv venv -q --python 3.12 v >>$O/uv.log 2>&1; uv pip install -q --python v/bin/python -e base >>$O/uv.log 2>&1 || { echo install-failed; exit 4; }

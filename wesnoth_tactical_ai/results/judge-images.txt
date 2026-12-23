@@ -1,3 +1,8 @@
-old edgebench.judge.wesnoth_tactical_ai:567461e29768 new edgebench.judge.wesnoth_tactical_ai:1fe2ee345b65
+# RCA host
+old edgebench.judge.wesnoth_tactical_ai:567461e29768 new edgebench.judge.wesnoth_tactical_ai:9c38f1c79535
 sha256:0c2ac2c5bcd960455dd5e6df3f8f040926b2ea7c4c4ceaa318a498d32ab0c62e
-sha256:a81df867f52e70e358ac9b9df1bed5106d4abd9269c93e687e5ebe65025b9f73
+sha256:99a7593e21b73371bf6ae68eab445b69e4a57703959ebd1ea57d471e49e3c3f3
+# inline host (its own local build of the same tree)
+old edgebench.judge.wesnoth_tactical_ai:567461e29768 new edgebench.judge.wesnoth_tactical_ai:9c38f1c79535
+sha256:0c2ac2c5bcd960455dd5e6df3f8f040926b2ea7c4c4ceaa318a498d32ab0c62e
+sha256:c91224df41b7ead3f9f3a9c99a32da160cc3f76eda80abacd29ec14a89c44571

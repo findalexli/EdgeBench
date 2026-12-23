@@ -1,10 +1,10 @@
 {
   "task_id": "wesnoth_tactical_ai",
   "submission_id": "inline-2-old",
-  "score": 35.0,
-  "score_0_100": 35.0,
+  "score": 33.0,
+  "score_0_100": 33.0,
   "valid": true,
-  "summary": "13/60 tests passed. Failed: case_0000_WA, case_0003_WA, case_0004_WA, case_0005_WA, case_0007_WA, case_0008_WA, case_0009_WA, case_0010_WA, case_0011_WA, case_0013_WA (+37 more)",
+  "summary": "13/60 tests passed. Failed: case_0000_WA, case_0001_WA, case_0002_WA, case_0003_WA, case_0005_WA, case_0007_WA, case_0008_WA, case_0009_WA, case_0011_WA, case_0012_WA (+37 more)",
   "details": [
     {
       "name": "case_0000_WA",
@@ -12,14 +12,14 @@
       "score": 0.0
     },
     {
-      "name": "case_0001",
-      "status": "PASSED",
-      "score": 1.0
+      "name": "case_0001_WA",
+      "status": "FAILED",
+      "score": 0.0
     },
     {
-      "name": "case_0002",
-      "status": "PASSED",
-      "score": 1.0
+      "name": "case_0002_WA",
+      "status": "FAILED",
+      "score": 0.0
     },
     {
       "name": "case_0003_WA",
@@ -27,9 +27,9 @@
       "score": 0.0
     },
     {
-      "name": "case_0004_WA",
-      "status": "FAILED",
-      "score": 0.0
+      "name": "case_0004",
+      "status": "PASSED",
+      "score": 1.0
     },
     {
       "name": "case_0005_WA",
@@ -57,9 +57,9 @@
       "score": 0.0
     },
     {
-      "name": "case_0010_WA",
-      "status": "FAILED",
-      "score": 0.0
+      "name": "case_0010",
+      "status": "PASSED",
+      "score": 1.0
     },
     {
       "name": "case_0011_WA",
@@ -67,14 +67,14 @@
       "score": 0.0
     },
     {
-      "name": "case_0012",
-      "status": "PASSED",
-      "score": 1.0
-    },
-    {
-      "name": "case_0013_WA",
+      "name": "case_0012_WA",
       "status": "FAILED",
       "score": 0.0
+    },
+    {
+      "name": "case_0013",
+      "status": "PASSED",
+      "score": 1.0
     },
     {
       "name": "case_0014_WA",
@@ -112,14 +112,14 @@
       "score": 1.0
     },
     {
-      "name": "case_0021_WA",
-      "status": "FAILED",
-      "score": 0.0
-    },
-    {
-      "name": "case_0022",
+      "name": "case_0021",
       "status": "PASSED",
       "score": 1.0
+    },
+    {
+      "name": "case_0022_WA",
+      "status": "FAILED",
+      "score": 0.0
     },
     {
       "name": "case_0023_WA",
@@ -127,9 +127,9 @@
       "score": 0.0
     },
     {
-      "name": "case_0024",
-      "status": "PASSED",
-      "score": 1.0
+      "name": "case_0024_WA",
+      "status": "FAILED",
+      "score": 0.0
     },
     {
       "name": "case_0025_WA",
@@ -162,14 +162,14 @@
       "score": 0.0
     },
     {
-      "name": "case_0031_WA",
-      "status": "FAILED",
-      "score": 0.0
+      "name": "case_0031",
+      "status": "PASSED",
+      "score": 1.0
     },
     {
-      "name": "case_0032_WA",
-      "status": "FAILED",
-      "score": 0.0
+      "name": "case_0032",
+      "status": "PASSED",
+      "score": 1.0
     },
     {
       "name": "case_0033_WA",
@@ -182,14 +182,14 @@
       "score": 0.0
     },
     {
-      "name": "case_0035",
-      "status": "PASSED",
-      "score": 1.0
-    },
-    {
-      "name": "case_0036_WA",
+      "name": "case_0035_WA",
       "status": "FAILED",
       "score": 0.0
+    },
+    {
+      "name": "case_0036",
+      "status": "PASSED",
+      "score": 1.0
     },
     {
       "name": "case_0037_WA",
@@ -202,9 +202,9 @@
       "score": 0.0
     },
     {
-      "name": "case_0039",
-      "status": "PASSED",
-      "score": 1.0
+      "name": "case_0039_WA",
+      "status": "FAILED",
+      "score": 0.0
     },
     {
       "name": "case_0040_WA",
@@ -242,9 +242,9 @@
       "score": 0.0
     },
     {
-      "name": "case_0047_WA",
-      "status": "FAILED",
-      "score": 0.0
+      "name": "case_0047",
+      "status": "PASSED",
+      "score": 1.0
     },
     {
       "name": "case_0048_WA",
@@ -252,9 +252,9 @@
       "score": 0.0
     },
     {
-      "name": "case_0049",
-      "status": "PASSED",
-      "score": 1.0
+      "name": "case_0049_WA",
+      "status": "FAILED",
+      "score": 0.0
     },
     {
       "name": "case_0050_WA",
@@ -313,7 +313,7 @@
     "eval_exit_code": 0
   },
   "timed_out": false,
-  "runtime_seconds": 141.04451155662537,
-  "submitted_at": 1797791319.1651552,
+  "runtime_seconds": 158.79305410385132,
+  "submitted_at": 1797988439.6546028,
   "error": null
 }

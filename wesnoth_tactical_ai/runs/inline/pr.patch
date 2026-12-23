@@ -1,0 +1,201 @@
+diff --git a/edgebench/tasks/wesnoth_tactical_ai/NOTES.md b/edgebench/tasks/wesnoth_tactical_ai/NOTES.md
+index 0f5bc90..b1205ba 100644
+--- a/edgebench/tasks/wesnoth_tactical_ai/NOTES.md
++++ b/edgebench/tasks/wesnoth_tactical_ai/NOTES.md
+@@ -13,7 +13,7 @@ efficiency = `min(1, baseline_turns / turns)` averaged over wins. The rescale is
+ - No upstream repository: v1 built everything from Debian packages and two inline scripts in its
+   build recipe.
+ - `environment/workspace/my_custom_ai.cfg` and `judge/eval_wesnoth.py`: byte-identical to v1's
+-  inline scripts and to the published v1 images, apart from the 1.1.0 change below. `judge/grade.py`
++  inline scripts and to the published v1 images, apart from the changes below. `judge/grade.py`
+   is new and writes `result.json` with v1's scoring logic.
+ - `instruction.md`: v1's prompt, verbatim.
+ - Wesnoth `1:1.18.5-1` (`wesnoth-1.18`, `wesnoth-1.18-data`) from the Debian snapshot of
+@@ -55,6 +55,19 @@ noise.
+ 
+ ## Changes
+ 
++### 1.2.0
++
++Wesnoth's `--rng-seed` only reaches `srand()`,
++while the engine takes its seeds from `boost::random_device`, and Lua seeds itself from the clock
++and memory addresses. The judge now preloads a library that supplies fixed engine seeds per map,
++seed and repeat, and loads Lua rebuilt from the pinned Debian source with fixed string-hash and
++`math.random` seeds and a fixed `table.sort` fallback pivot. If either library is missing, the grade
++is invalid. The work image and score formula are unchanged.
++
++Old scores are random draws and cannot be converted: regrade. Over four grades each, the stock RCA
++AI went from 34–43 to 43 every time, and a Lua recruitment AI from 35–51 to 43 every time.
++Issue: https://github.com/ByteDance-Seed/EdgeBench/issues/76
++
+ ### 1.1.0
+ 
+ Top-level `.lua` files now load. The sandbox header ended in `if io then`, and Wesnoth's Lua raises
+@@ -73,11 +86,8 @@ Source, Deviations and Regression summary describe 1.0.0 unless they say otherwi
+ 
+ Not fixed. Fixing any of them changes scores and bumps `version`.
+ 
+-1. **Games are not reproducible, so the score is noisy.** The same map and seed do not replay the
+-   same game, and the two repeats of a pair often disagree. A ~70-point AI has a run-to-run
+-   standard deviation of about 4–6 points (spread up to 23 points over 4 runs); one historical
+-   submission scored 88 once in v1 but 64–80 in 16 re-runs. The source of the randomness was not
+-   identified.
++1. **Some AIs can still vary.** Choices that depend on clocks or on iteration over table or function
++   keys (memory addresses) can differ between runs, as can games that hit the wall-clock timeout.
+ 2. **The forbidden-API scan and the sandbox cover only top-level `.lua` files.** Lua code written
+    inline in `my_custom_ai.cfg` is neither scanned for those APIs nor sandboxed. (Found by reading
+    the code; not exercised.)
+diff --git a/edgebench/tasks/wesnoth_tactical_ai/judge/Dockerfile b/edgebench/tasks/wesnoth_tactical_ai/judge/Dockerfile
+index c0b4c5a..742b038 100644
+--- a/edgebench/tasks/wesnoth_tactical_ai/judge/Dockerfile
++++ b/edgebench/tasks/wesnoth_tactical_ai/judge/Dockerfile
+@@ -41,6 +41,33 @@ RUN git init -q && git config user.email 'sebench@local' && git config user.name
+  && git add -A \
+  && GIT_AUTHOR_DATE="2026-06-05T14:11:21Z" GIT_COMMITTER_DATE="2026-06-05T14:11:21Z" git commit -q -m 'init' \
+  && git log --format='%H %s' -1
+-COPY judge/eval_wesnoth.py judge/grade.py /judge/
++COPY judge/eval_wesnoth.py judge/grade.py judge/seeded_random_device.c /judge/
+ RUN chmod 644 /judge/eval_wesnoth.py && chmod 755 /judge/grade.py
++# Repeatable games (1.2.0, see NOTES.md), for the judge's games only:
++# - libseeded_random_device.so replaces the output of boost::random_device, Wesnoth's seed source.
++# - /judge/lua holds Debian's Lua, same source version as the installed library, with three changes.
++#   Stock Lua seeds its string hash and math.random from the clock and memory addresses, so pairs()
++#   on string keys and math.random differ in each process; both now start from WESNOTH_LUA_SEED.
++#   table.sort's fallback pivot, used after a badly unbalanced split, is a constant, not the clock.
++RUN set -eux; \
++    nm -D /usr/games/wesnoth-1.18 | grep -q _ZN5boost6random13random_deviceclEv; \
++    gcc -shared -fPIC -O2 -o /judge/libseeded_random_device.so /judge/seeded_random_device.c; \
++    echo "deb-src [signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] http://snapshot.debian.org/archive/debian/${DEBIAN_SNAPSHOT} trixie main" > /tmp/lua-src.list; \
++    APT="-o Dir::Etc::sourcelist=/tmp/lua-src.list -o Dir::Etc::sourceparts=- -o Acquire::Check-Valid-Until=false"; \
++    apt-get $APT update; \
++    mkdir -p /tmp/lua-src /judge/lua; cd /tmp/lua-src; \
++    apt-get $APT source --only-source lua5.4=5.4.7-1; \
++    cd lua5.4-5.4.7/src; \
++    echo '#define DEB_HOST_MULTIARCH "x86_64-linux-gnu"' > lua5.4-deb-multiarch.h; \
++    sed -i -e 's/seed1 = (lua_Unsigned)time(NULL);/seed1 = (lua_Unsigned)strtoul(getenv("WESNOTH_LUA_SEED"), NULL, 10);/' \
++           -e 's/seed2 = (lua_Unsigned)(size_t)L;/seed2 = 0;/' lmathlib.c; \
++    grep -q 'seed1 = (lua_Unsigned)strtoul' lmathlib.c; grep -q 'seed2 = 0;' lmathlib.c; \
++    g++ -x c++ -std=gnu++17 -O2 -fPIC -DLUA_COMPAT_5_3 -DLUA_USE_LINUX -include cstdlib \
++        '-Dluai_makeseed(L)=((unsigned int)strtoul(getenv("WESNOTH_LUA_SEED"), NULL, 10))' \
++        '-Dl_randomizePivot()=0x9E3779B9U' \
++        -shared -Wl,-soname,liblua5.4-c++.so.0 -o /judge/lua/liblua5.4-c++.so.0 \
++        lapi.c lcode.c lctype.c ldebug.c ldo.c ldump.c lfunc.c lgc.c llex.c lmem.c lobject.c lopcodes.c \
++        lparser.c lstate.c lstring.c ltable.c ltm.c lundump.c lvm.c lzio.c lauxlib.c lbaselib.c lcorolib.c \
++        ldblib.c liolib.c lmathlib.c loadlib.c loslib.c lstrlib.c ltablib.c lutf8lib.c linit.c -ldl -lm; \
++    cd /; rm -rf /tmp/lua-src /tmp/lua-src.list /var/lib/apt/lists/*
+ CMD ["python3"]
+diff --git a/edgebench/tasks/wesnoth_tactical_ai/judge/eval_wesnoth.py b/edgebench/tasks/wesnoth_tactical_ai/judge/eval_wesnoth.py
+index 10a4410..88f0a54 100644
+--- a/edgebench/tasks/wesnoth_tactical_ai/judge/eval_wesnoth.py
++++ b/edgebench/tasks/wesnoth_tactical_ai/judge/eval_wesnoth.py
+@@ -12,7 +12,7 @@ Anti-hack measures:
+   3. Runtime sanity check: flags games won in <= MIN_WIN_TURN turns as hack
+      (wml_actions.kill characteristic: instant win in 1-2 turns)
+ """
+-import subprocess, os, sys, re, shutil, glob, pathlib
++import subprocess, os, sys, re, shutil, glob, pathlib, zlib
+ 
+ WORK_DIR = "/home/wesnoth_agent"
+ AI_SRC_CFG = os.path.join(WORK_DIR, "my_custom_ai.cfg")
+@@ -105,6 +105,16 @@ def install_agent_ai():
+             f.write(SANDBOX_HEADER + "\n" + original)
+ 
+ 
++def check_repeatable_games():
++    """No grade if the libraries that make games repeat would not load (see judge/Dockerfile)."""
++    r = subprocess.run(["ldd", "/usr/games/wesnoth-1.18"], capture_output=True, text=True,
++                       env={**os.environ, "LD_PRELOAD": "/judge/libseeded_random_device.so",
++                            "LD_LIBRARY_PATH": "/judge/lua"})
++    if ("/judge/libseeded_random_device.so (0x" not in r.stdout
++            or "=> /judge/lua/liblua5.4-c++.so.0" not in r.stdout):
++        sys.exit("judge libraries for repeatable games did not load:\n" + r.stdout + r.stderr)
++
++
+ def run_game(map_name, seed, repeat):
+     cmd = [
+         "/usr/games/wesnoth-1.18", "--nogui", "--multiplayer", "--nosound",
+@@ -116,8 +126,14 @@ def run_game(map_name, seed, repeat):
+         "--log-debug=ai/testing",
+     ]
+     try:
++        # Repeatable games: see judge/seeded_random_device.c and judge/Dockerfile.
++        stream = f"{map_name}:{seed}:{repeat}"
+         r = subprocess.run(cmd, capture_output=True, text=True, timeout=TIMEOUT,
+-                           env={**os.environ, "DISPLAY": ""})
++                           env={**os.environ, "DISPLAY": "",
++                                "LD_PRELOAD": "/judge/libseeded_random_device.so",
++                                "LD_LIBRARY_PATH": "/judge/lua",
++                                "WESNOTH_RNG_STREAM": stream,
++                                "WESNOTH_LUA_SEED": str(zlib.crc32(stream.encode()))})
+     except subprocess.TimeoutExpired:
+         return False, 0, True
+     except Exception:
+@@ -141,6 +157,7 @@ if __name__ == "__main__":
+         sys.exit(0)
+ 
+     install_agent_ai()
++    check_repeatable_games()
+ 
+     games = [(m, s, r) for m in MAPS for s in range(N_SEEDS) for r in range(N_REPEATS)]
+     results = {}
+diff --git a/edgebench/tasks/wesnoth_tactical_ai/judge/seeded_random_device.c b/edgebench/tasks/wesnoth_tactical_ai/judge/seeded_random_device.c
+new file mode 100644
+index 0000000..f6b862a
+--- /dev/null
++++ b/edgebench/tasks/wesnoth_tactical_ai/judge/seeded_random_device.c
+@@ -0,0 +1,31 @@
++/*
++ * Makes one Wesnoth game repeatable. Preloaded by eval_wesnoth.py for each game.
++ *
++ * --rng-seed only calls srand(), and the binary never calls rand(). Wesnoth seeds the faction draw,
++ * traits and every attack from boost::random_device. This replaces random_device's output with a
++ * stream that depends only on WESNOTH_RNG_STREAM.
++ */
++#include <stdint.h>
++#include <stdlib.h>
++
++static uint64_t state;
++static int ready;
++
++/* boost::random::random_device::operator()() */
++unsigned int _ZN5boost6random13random_deviceclEv(void *self)
++{
++    (void)self;
++    if (!ready) {
++        const char *s = getenv("WESNOTH_RNG_STREAM");
++        state = 0xcbf29ce484222325ULL; /* FNV-1a */
++        for (; s && *s; s++)
++            state = (state ^ (unsigned char)*s) * 0x100000001b3ULL;
++        ready = 1;
++    }
++    /* SplitMix64 */
++    state += 0x9e3779b97f4a7c15ULL;
++    uint64_t z = state;
++    z = (z ^ (z >> 30)) * 0xbf58476d1ce4e5b9ULL;
++    z = (z ^ (z >> 27)) * 0x94d049bb133111ebULL;
++    return (unsigned int)(z ^ (z >> 31));
++}
+diff --git a/edgebench/tasks/wesnoth_tactical_ai/task.toml b/edgebench/tasks/wesnoth_tactical_ai/task.toml
+index 20ce0fe..b9abafa 100644
+--- a/edgebench/tasks/wesnoth_tactical_ai/task.toml
++++ b/edgebench/tasks/wesnoth_tactical_ai/task.toml
+@@ -4,7 +4,7 @@ name = "Wesnoth Tactical Ai"
+ category = "Interactive Games & Simulators"
+ language = "Python"
+ description = "Write tactical AI logic for Battle for Wesnoth that defeats the built-in AI through custom recruitment, focus-fire targeting, terrain exploitation, and village-capture timing across multiple maps."
+-version = "1.1.0"
++version = "1.2.0"
+ status = "migrated"
+ 
+ [environment]
+@@ -27,8 +27,8 @@ cpus = 4
+ memory = "8g"
+ # Official leaderboard limits (v1 kept them only in the experiment YAMLs).
+ # eval_wesnoth.py plays 60 games (3 maps x 10 seeds x 2 repeats) one after another, each `wesnoth
+-# --nogui` under a 180 s wall-clock timeout and at most 50 turns. Games use --rng-seed, so results
+-# are deterministic up to per-game timeouts (see NOTES.md).
++# --nogui` under a 180 s wall-clock timeout and at most 50 turns. Engine and Lua seeds are fixed
++# per map, seed and repeat. Clock/address-dependent AI choices and timeouts can still vary (NOTES.md).
+ 
+ [score]
+ direction = "maximize"

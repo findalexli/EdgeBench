@@ -1,0 +1,102 @@
+diff --git a/edgebench/tasks/treant_forest/NOTES.md b/edgebench/tasks/treant_forest/NOTES.md
+index e4610d4..269309c 100644
+--- a/edgebench/tasks/treant_forest/NOTES.md
++++ b/edgebench/tasks/treant_forest/NOTES.md
+@@ -42,14 +42,24 @@ each. Raw score; 0..100 in brackets.
+ Deterministic rows match exactly, including summaries. The time-bounded submissions differ by at
+ most 0.05 points on 0..100, within the run-to-run spread of either image.
+ 
++## Changes
++
++### 2.0.0
++
++The tester stopped each replay at `2*N*N` turns, which cut valid paths short and limited every
++submission to 21.02/100 (raw 92304). The cap is now `2000*N*N` and the replay timeout 600 seconds
++instead of 60; both workspace READMEs document the cap. On identical outputs, a solver that reads only
++the grid moves from 16.44 to 33.32. Score anchors, cases and the solution runtime limit are unchanged.
++
++Old scores cannot be converted: regrade. Paths that end below the old cap keep their raw scores if both replays finish;
++longer ones can gain, or fail on an invalid placement after the old cap. No measured submission
++shows that the top anchors are attainable. Source, Deviations and Regression summary describe 1.0.0.
++Issue: https://github.com/ByteDance-Seed/EdgeBench/issues/72
++
+ ## Known issues
+ 
+-Kept as in v1, so scores stay comparable. Fixing any of them changes scores and bumps `version`.
++Kept as in v1. Fixing any of them changes scores and bumps `version`.
+ 
+-1. **Undocumented turn cap: the task saturates at 21/100.** The tester stops each replay at
+-   `2·N²` turns, which no document mentions, so the raw score cannot exceed 92304 (21.02 on 0..100).
+-   The rescale anchors (rank 1 = 330195) are unreachable, and the top of the leaderboard cannot be
+-   separated; one historical submission already hits the cap on every case.
+ 2. **The "random" destinations are given to the solution.** Each input contains the full
+    destination list, so the adventurer is deterministic, although the README says its choice is
+    random.
+diff --git a/edgebench/tasks/treant_forest/environment/workspace/README.md b/edgebench/tasks/treant_forest/environment/workspace/README.md
+index 75633f1..30ea84a 100644
+--- a/edgebench/tasks/treant_forest/environment/workspace/README.md
++++ b/edgebench/tasks/treant_forest/environment/workspace/README.md
+@@ -35,6 +35,9 @@ The game is turn-based. Each turn:
+ 
+ The **absolute score** for a test case is the number of turns the adventurer takes to reach the flower.
+ 
++The tester stops a replay after $2000N^2$ turns and scores it $2000N^2$.
++This safety limit also applies if the adventurer has not reached the flower.
++
+ **Goal: Maximize turns (higher is better).**
+ 
+ ## Input Format
+diff --git a/edgebench/tasks/treant_forest/environment/workspace/tools/README.md b/edgebench/tasks/treant_forest/environment/workspace/tools/README.md
+index 2fa2b8f..caee2f8 100644
+--- a/edgebench/tasks/treant_forest/environment/workspace/tools/README.md
++++ b/edgebench/tasks/treant_forest/environment/workspace/tools/README.md
+@@ -44,7 +44,9 @@ Replays the interactive game using the input (grid + dest candidates) and the ou
+ - **Success**: stderr outputs `Score = <integer>` (number of turns), exit code 0
+ - **Failure**: stderr outputs `wrong answer: <reason>`, exit code 1
+ 
+-The score is the number of turns the adventurer takes to reach the flower. Higher is better.
++The score is the number of turns the adventurer takes to reach the flower, capped at `2000*N*N` turns. A replay that reaches this safety limit scores `2000*N*N`. Higher is better.
++
++The judge allows 600 seconds for each replay (separate from the solution runtime limit).
+ 
+ Example:
+ ```bash
+diff --git a/edgebench/tasks/treant_forest/environment/workspace/tools/bin/tester b/edgebench/tasks/treant_forest/environment/workspace/tools/bin/tester
+index a158b95..3130f7f 100755
+--- a/edgebench/tasks/treant_forest/environment/workspace/tools/bin/tester
++++ b/edgebench/tasks/treant_forest/environment/workspace/tools/bin/tester
+@@ -60,7 +60,7 @@ def main():
+     revealed = set()
+     revealed.add(entrance)
+     destination = None
+-    max_turns = N * N * 2
++    max_turns = N * N * 2000
+     out_idx = 0
+     turns = 0
+     cutoff = False
+diff --git a/edgebench/tasks/treant_forest/judge/eval_treants_forest.py b/edgebench/tasks/treant_forest/judge/eval_treants_forest.py
+index 15d4079..21271a9 100755
+--- a/edgebench/tasks/treant_forest/judge/eval_treants_forest.py
++++ b/edgebench/tasks/treant_forest/judge/eval_treants_forest.py
+@@ -22,7 +22,7 @@ def run_case(args):
+         with open(out_file, "w") as fout:
+             fout.write(proc.stdout)
+         result = subprocess.run([TESTER, case_file, out_file],
+-                                capture_output=True, text=True, timeout=60)
++                                capture_output=True, text=True, timeout=600)
+         for line in (result.stdout + result.stderr).splitlines():
+             if "Score" in line and ("=" in line or ":" in line):
+                 try:
+diff --git a/edgebench/tasks/treant_forest/task.toml b/edgebench/tasks/treant_forest/task.toml
+index 155615e..d297818 100644
+--- a/edgebench/tasks/treant_forest/task.toml
++++ b/edgebench/tasks/treant_forest/task.toml
+@@ -4,7 +4,7 @@ name = "Treant Forest"
+ category = "Combinatorial Optimization"
+ language = "Python"
+ description = "Strategically place obstacles in a grid maze to maximize the shortest-path length between start and goal, or block the path entirely."
+-version = "1.0.0"
++version = "2.0.0"
+ status = "migrated"
+ 
+ [environment]
