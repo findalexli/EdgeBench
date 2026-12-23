@@ -1,10 +1,10 @@
 {
   "task_id": "nethack_dungeon_agent",
   "submission_id": "starter-2-old",
-  "score": 2.0,
-  "score_0_100": 0.2,
+  "score": 0.25,
+  "score_0_100": 0.025,
   "valid": true,
-  "summary": "4/20 tests passed. Failed: case_0000_WA, case_0002_WA, case_0004_WA, case_0005_WA, case_0006_WA, case_0007_WA, case_0008_WA, case_0009_WA, case_0010_WA, case_0013_WA (+6 more)",
+  "summary": "2/20 tests passed. Failed: case_0000_WA, case_0001_WA, case_0003_WA, case_0004_WA, case_0005_WA, case_0006_WA, case_0007_WA, case_0008_WA, case_0009_WA, case_0010_WA (+8 more)",
   "details": [
     {
       "name": "case_0000_WA",
@@ -12,19 +12,19 @@
       "score": 0.0
     },
     {
-      "name": "case_0001",
-      "status": "PASSED",
-      "score": 1.0
-    },
-    {
-      "name": "case_0002_WA",
+      "name": "case_0001_WA",
       "status": "FAILED",
       "score": 0.0
     },
     {
-      "name": "case_0003",
+      "name": "case_0002",
       "status": "PASSED",
-      "score": 19.0
+      "score": 3.0
+    },
+    {
+      "name": "case_0003_WA",
+      "status": "FAILED",
+      "score": 0.0
     },
     {
       "name": "case_0004_WA",
@@ -62,14 +62,14 @@
       "score": 0.0
     },
     {
-      "name": "case_0011",
-      "status": "PASSED",
-      "score": 16.0
+      "name": "case_0011_WA",
+      "status": "FAILED",
+      "score": 0.0
     },
     {
       "name": "case_0012",
       "status": "PASSED",
-      "score": 4.0
+      "score": 2.0
     },
     {
       "name": "case_0013_WA",
@@ -108,12 +108,12 @@
     }
   ],
   "metrics": {
-    "cases_passed": 4,
+    "cases_passed": 2,
     "cases_total": 20,
     "eval_exit_code": 0
   },
   "timed_out": false,
-  "runtime_seconds": 6.559892892837524,
-  "submitted_at": 1797791283.2318268,
+  "runtime_seconds": 6.742832899093628,
+  "submitted_at": 1798057297.0863583,
   "error": null
 }

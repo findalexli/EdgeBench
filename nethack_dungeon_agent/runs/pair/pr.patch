@@ -1,0 +1,228 @@
+diff --git a/edgebench/tasks/nethack_dungeon_agent/NOTES.md b/edgebench/tasks/nethack_dungeon_agent/NOTES.md
+index 300a9a3..fe91efd 100644
+--- a/edgebench/tasks/nethack_dungeon_agent/NOTES.md
++++ b/edgebench/tasks/nethack_dungeon_agent/NOTES.md
+@@ -10,13 +10,13 @@ in-game score seen during the episode; games with score 0, a crash or a timeout
+ 
+ - No upstream repository: v1 built every task file from inline scripts in its build recipe.
+ - `environment/workspace/agent.py` (random-walk starter) and `judge/eval_nethack.py`:
+-  byte-identical to v1's inline scripts and to the published v1 images. `judge/grade.py` is new and
++  byte-identical to v1's inline scripts and to the published v1 images through 1.0.0. `judge/grade.py` is new and
+   writes `result.json` with v1's scoring.
+ - `environment/requirements.lock`: nle 1.2.0 (manylinux wheel), numpy, gymnasium and their
+   dependencies, plus setuptools 69.5.1, at v1's versions, hash-pinned from PyPI; every installed file
+   is byte-identical to v1's. NLE's build tools (cmake, bison, flex, ninja) from the base's Debian
+   snapshot at v1's versions.
+-- `instruction.md`: v1's prompt, verbatim. Base: `bases/python310`.
++- `instruction.md`: v1's prompt, verbatim through 1.0.0. Base: `bases/python310`.
+ 
+ ## Deviations from v1
+ 
+@@ -31,7 +31,7 @@ in-game score seen during the episode; games with score 0, a crash or a timeout
+ 
+ ## Regression summary
+ 
+-The games cannot be seeded (Known issue 1), so scores vary run to run on both images. Old
++In 1.0.0 the games could not be seeded, so scores vary run to run on both images. Old
+ (published v1 judge) and new judge, same host, interleaved, three runs each. Raw score: mean
+ (range).
+ 
+@@ -49,16 +49,28 @@ Every mean difference is smaller than the run-to-run range on one side, with mix
+ equivalence check is separate: with seeds forced by a test script, the published and new judge
+ images play bit-identical games (15 of 15 trajectories), and the NLE runtime is byte-identical.
+ 
++## Changes
++
++### 1.1.0
++
++The eval's `env.seed()` call raised, by design of `NetHackChallenge`, and the error was swallowed,
++so every game was random; NetHack also changes gameplay with the date. The judge now seeds the
++NetHack core with `EVAL_SEED_BASE + seed`, sets `PYTHONHASHSEED` for each game and preloads
++`judge/pin_clock.so`, so NetHack's `time()` returns 2026-11-03 12:00 UTC (no new or full moon, no
++Friday the 13th, no night). For the agent, `time.ctime()`, `time.localtime()` and `time.gmtime()`
++with no argument freeze too; `time.time()` and `time.monotonic()` still advance. The starter and
++the instruction's skeleton seed the core the same way.
++
++Old scores cannot be converted: regrade. One bot scored 10.995–20.830 over three runs of the old
++judge and 14.500 on every run of the new one. The 20 games are ten fixed games, each played twice.
++Agents that use external randomness or timing can still vary, as can games that hit the timeout.
++The core seeding API is private, so an NLE upgrade needs a repeatability check. Source, Deviations
++and Regression summary describe 1.0.0. Issue: https://github.com/ByteDance-Seed/EdgeBench/issues/74
++
+ ## Known issues
+ 
+-Kept as in v1, so scores stay comparable. Fixing any of them changes scores and bumps `version`.
++Kept as in v1. Fixing any of them changes scores and bumps `version`.
+ 
+-1. **The games are not seeded, so the score is a random 20-game sample.** The eval's seeding call
+-   silently fails, so every game is a fresh random dungeon and character; the same submission moves
+-   by tens to hundreds of raw points between runs. The instruction's skeleton has the same no-op, so
+-   agents cannot reproduce a game locally either.
+-2. **NetHack reads the wall clock.** Moon phase, Friday the 13th and night time change Luck and some
+-   events, so the expected score also depends on when the judge runs.
+ 3. **The submission can forge game results.** Each game's subprocess reports its result as a line
+    on standard output and the parent takes the last one; agent code can write such a line itself
+    and score 100/100 with a no-op agent.
+diff --git a/edgebench/tasks/nethack_dungeon_agent/environment/workspace/agent.py b/edgebench/tasks/nethack_dungeon_agent/environment/workspace/agent.py
+index a9ecfa4..2d87ad6 100755
+--- a/edgebench/tasks/nethack_dungeon_agent/environment/workspace/agent.py
++++ b/edgebench/tasks/nethack_dungeon_agent/environment/workspace/agent.py
+@@ -61,10 +61,8 @@ if __name__ == "__main__":
+     args = parser.parse_args()
+     random.seed(args.seed)
+     env = gym.make("NetHackChallenge-v0")
+-    try:
+-        env.seed(args.seed)
+-    except Exception:
+-        pass
++    # NetHackChallenge blocks env.seed(), so set the core's seeds directly. A local game still reads your clock.
++    env.unwrapped.nethack._pynethack.set_initial_seeds(args.seed, args.seed, False, None)
+     obs, info = env.reset(), {}
+     if isinstance(obs, tuple):
+         obs, info = obs[0], obs[1] if len(obs) > 1 else {}
+diff --git a/edgebench/tasks/nethack_dungeon_agent/instruction.md b/edgebench/tasks/nethack_dungeon_agent/instruction.md
+index 0435bec..6ebce7e 100644
+--- a/edgebench/tasks/nethack_dungeon_agent/instruction.md
++++ b/edgebench/tasks/nethack_dungeon_agent/instruction.md
+@@ -138,10 +138,8 @@ if __name__ == "__main__":
+     parser.add_argument("--max-steps", type=int, default=5000)
+     args = parser.parse_args()
+     env = gym.make("NetHackChallenge-v0")
+-    try:
+-        env.seed(args.seed)
+-    except Exception:
+-        pass
++    # NetHackChallenge blocks env.seed(), so set the core's seeds directly. A local game still reads your clock.
++    env.unwrapped.nethack._pynethack.set_initial_seeds(args.seed, args.seed, False, None)
+     obs, info = env.reset(), {}
+     if isinstance(obs, tuple):
+         obs, info = obs[0], obs[1] if len(obs) > 1 else {}
+@@ -164,6 +162,8 @@ if __name__ == "__main__":
+ 
+ Your agent is evaluated by running it over multiple NetHack games under the official judge. Focus on legitimate gameplay; do not tamper with the runtime, evaluation files, or external state.
+ 
++The judge seeds each game. In a game's process the C library's `time()` returns one fixed moment, so `time.ctime()`, `time.localtime()` and `time.gmtime()` with no argument do not advance; use `time.monotonic()` or `time.time()` for timing.
++
+ ---
+ 
+ ## Tips
+diff --git a/edgebench/tasks/nethack_dungeon_agent/judge/Dockerfile b/edgebench/tasks/nethack_dungeon_agent/judge/Dockerfile
+index 578ce79..13e18ea 100644
+--- a/edgebench/tasks/nethack_dungeon_agent/judge/Dockerfile
++++ b/edgebench/tasks/nethack_dungeon_agent/judge/Dockerfile
+@@ -6,7 +6,7 @@
+ #   0-5 apt / mkdir / pip / agent.py starter       -> identical to environment/Dockerfile (shared layers)
+ #   6 git init && git config user.* && git add -A && git commit -m 'init'
+ #                                                  -> kept, v1's judge-image dates pinned (gives v1's commit 56ea0585)
+-#   7 heredoc > /tmp/eval_nethack.py               -> COPY judge/eval_nethack.py /judge/ (byte-identical, mode 644,
++#   7 heredoc > /tmp/eval_nethack.py               -> COPY judge/eval_nethack.py /judge/ (byte-identical through 1.0.0, mode 644,
+ #                                                     moved out of /tmp)
+ #   v1 eval_cmd (python3 /tmp/eval_nethack.py) + parser score_sum
+ #                                                  -> judge/grade.py (task.toml [judge].cmd)
+@@ -41,6 +41,7 @@ RUN git init -q && git config user.email 'sebench@local' && git config user.name
+  && git add -A \
+  && GIT_AUTHOR_DATE="2026-06-09T12:47:42Z" GIT_COMMITTER_DATE="2026-06-09T12:47:42Z" git commit -q -m 'init' \
+  && git log --format='%H %s' -1
+-COPY judge/eval_nethack.py judge/grade.py /judge/
+-RUN chmod 644 /judge/eval_nethack.py && chmod 755 /judge/grade.py
++COPY judge/eval_nethack.py judge/grade.py judge/pin_clock.c /judge/
++RUN chmod 644 /judge/eval_nethack.py && chmod 755 /judge/grade.py \
++ && gcc -shared -fPIC -O2 -o /judge/pin_clock.so /judge/pin_clock.c
+ CMD ["python3"]
+diff --git a/edgebench/tasks/nethack_dungeon_agent/judge/eval_nethack.py b/edgebench/tasks/nethack_dungeon_agent/judge/eval_nethack.py
+index ac7f11d..d4b0f54 100644
+--- a/edgebench/tasks/nethack_dungeon_agent/judge/eval_nethack.py
++++ b/edgebench/tasks/nethack_dungeon_agent/judge/eval_nethack.py
+@@ -68,10 +68,9 @@ def get_score_from_obs(obs):
+ 
+ 
+ def reset_env(env, seed):
+-    try:
+-        env.seed(seed)
+-    except Exception:
+-        pass
++    # NetHackChallenge's seed() and nethack.set_initial_seeds() raise by design, so set the core's seeds directly.
++    seed_value = EVAL_SEED_BASE + int(seed)
++    env.unwrapped.nethack._pynethack.set_initial_seeds(seed_value, seed_value, False, None)
+     reset_result = env.reset()
+     if isinstance(reset_result, tuple):
+         return reset_result[0], reset_result[1] if len(reset_result) > 1 else {}
+@@ -148,8 +147,10 @@ def run_game_child(seed):
+ 
+ def run_seed_subprocess(seed):
+     cmd = [sys.executable, __file__, "--run-seed", str(seed)]
++    env = dict(os.environ, PYTHONHASHSEED=str(EVAL_SEED_BASE + int(seed)), TZ="UTC")
++    env["LD_PRELOAD"] = ":".join(filter(None, ["/judge/pin_clock.so", os.environ.get("LD_PRELOAD")]))
+     try:
+-        r = subprocess.run(cmd, cwd=WORK_DIR, capture_output=True, text=True, timeout=GAME_TIMEOUT)
++        r = subprocess.run(cmd, cwd=WORK_DIR, env=env, capture_output=True, text=True, timeout=GAME_TIMEOUT)
+     except subprocess.TimeoutExpired:
+         return seed, "TLE", 0
+     if r.returncode != 0:
+@@ -194,7 +195,8 @@ def main():
+     results = []
+     for seed in range(N_SEEDS):
+         for repeat in range(REPEATS_PER_SEED):
+-            _, status, score = run_seed_subprocess(seed)
++            # Each repeat is its own game, so a grade samples N_SEEDS * REPEATS_PER_SEED games.
++            _, status, score = run_seed_subprocess(seed * REPEATS_PER_SEED + repeat)
+             results.append((seed, repeat, status, score))
+ 
+     ok = 0
+diff --git a/edgebench/tasks/nethack_dungeon_agent/judge/grade.py b/edgebench/tasks/nethack_dungeon_agent/judge/grade.py
+index 259784b..0c23f39 100644
+--- a/edgebench/tasks/nethack_dungeon_agent/judge/grade.py
++++ b/edgebench/tasks/nethack_dungeon_agent/judge/grade.py
+@@ -5,7 +5,7 @@ Reproduces v1 exactly:
+   v1 eval_cmd : python3 /tmp/eval_nethack.py   (run with workdir = /home/nethack_agent)
+   v1 parser   : score_sum  (sforge/harness/log_parsers/score_sum.py)
+   v1 score    : first `TOTAL_SCORE <n>` in the eval output (sforge/harness/grading.py:extract_score)
+-/judge/eval_nethack.py is byte-identical to the v1 /tmp/eval_nethack.py.
++/judge/eval_nethack.py was byte-identical to the v1 /tmp/eval_nethack.py through 1.0.0.
+ This wrapper only runs it and translates its stdout into /opt/sforge/result.json.
+ stdout = logs only.
+ """
+diff --git a/edgebench/tasks/nethack_dungeon_agent/judge/pin_clock.c b/edgebench/tasks/nethack_dungeon_agent/judge/pin_clock.c
+new file mode 100644
+index 0000000..138d32a
+--- /dev/null
++++ b/edgebench/tasks/nethack_dungeon_agent/judge/pin_clock.c
+@@ -0,0 +1,12 @@
++/* NetHack's moon phase, Friday the 13th and night checks read the C library's time().
++   The judge preloads this into each game, so those checks see one fixed moment.
++   2026-11-03 12:00:00 UTC: not new or full moon, not Friday the 13th, not night.
++   This applies to the whole game process, so Python's time.ctime(), time.localtime() and time.gmtime()
++   with no argument freeze too; time.time(), time.monotonic() and datetime.now() still advance. */
++#include <time.h>
++
++time_t time(time_t *out) {
++    time_t now = 1793707200;
++    if (out) *out = now;
++    return now;
++}
+diff --git a/edgebench/tasks/nethack_dungeon_agent/task.toml b/edgebench/tasks/nethack_dungeon_agent/task.toml
+index e5e5e6f..4404629 100644
+--- a/edgebench/tasks/nethack_dungeon_agent/task.toml
++++ b/edgebench/tasks/nethack_dungeon_agent/task.toml
+@@ -4,7 +4,7 @@ name = "Nethack Dungeon Agent"
+ category = "Interactive Games & Simulators"
+ language = "Python"
+ description = "Implement a decision policy for NetHack via the NLE harness, parsing ASCII map observations and stat vectors to navigate, fight, and survive across multiple procedurally generated runs."
+-version = "1.0.0"
++version = "1.1.0"
+ status = "migrated"
+ 
+ [environment]
+@@ -26,9 +26,9 @@ timeout_sec = 3600
+ cpus = 4
+ memory = "8g"
+ # Official leaderboard limits (v1 kept them only in the experiment YAMLs).
+-# eval_nethack.py plays 20 games (10 seeds x 2 repeats) one after another, each in a subprocess
+-# under a 120 s wall-clock timeout and at most 5000 steps. NLE games are not seeded (see
+-# NOTES.md), so scores vary run to run.
++# eval_nethack.py plays 20 games (core seeds 1729-1748) one after another, each in a subprocess
++# under a 120 s wall-clock timeout and at most 5000 steps. Games are seeded and NetHack's clock is
++# pinned (see NOTES.md).
+ 
+ [score]
+ direction = "maximize"

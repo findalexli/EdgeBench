@@ -1,10 +1,10 @@
 {
   "task_id": "nethack_dungeon_agent",
   "submission_id": "starter-3-old",
-  "score": 0.85,
-  "score_0_100": 0.085,
+  "score": 0.4,
+  "score_0_100": 0.04,
   "valid": true,
-  "summary": "4/20 tests passed. Failed: case_0000_WA, case_0001_WA, case_0003_WA, case_0004_WA, case_0005_WA, case_0006_WA, case_0007_WA, case_0008_WA, case_0009_WA, case_0011_WA (+6 more)",
+  "summary": "2/20 tests passed. Failed: case_0000_WA, case_0001_WA, case_0002_WA, case_0003_WA, case_0004_WA, case_0005_WA, case_0006_WA, case_0007_WA, case_0008_WA, case_0010_WA (+8 more)",
   "details": [
     {
       "name": "case_0000_WA",
@@ -17,9 +17,9 @@
       "score": 0.0
     },
     {
-      "name": "case_0002",
-      "status": "PASSED",
-      "score": 3.0
+      "name": "case_0002_WA",
+      "status": "FAILED",
+      "score": 0.0
     },
     {
       "name": "case_0003_WA",
@@ -52,14 +52,14 @@
       "score": 0.0
     },
     {
-      "name": "case_0009_WA",
-      "status": "FAILED",
-      "score": 0.0
+      "name": "case_0009",
+      "status": "PASSED",
+      "score": 5.0
     },
     {
-      "name": "case_0010",
-      "status": "PASSED",
-      "score": 1.0
+      "name": "case_0010_WA",
+      "status": "FAILED",
+      "score": 0.0
     },
     {
       "name": "case_0011_WA",
@@ -77,9 +77,9 @@
       "score": 0.0
     },
     {
-      "name": "case_0014_WA",
-      "status": "FAILED",
-      "score": 0.0
+      "name": "case_0014",
+      "status": "PASSED",
+      "score": 3.0
     },
     {
       "name": "case_0015_WA",
@@ -92,14 +92,14 @@
       "score": 0.0
     },
     {
-      "name": "case_0017",
-      "status": "PASSED",
-      "score": 10.0
+      "name": "case_0017_WA",
+      "status": "FAILED",
+      "score": 0.0
     },
     {
-      "name": "case_0018",
-      "status": "PASSED",
-      "score": 3.0
+      "name": "case_0018_WA",
+      "status": "FAILED",
+      "score": 0.0
     },
     {
       "name": "case_0019_WA",
@@ -108,12 +108,12 @@
     }
   ],
   "metrics": {
-    "cases_passed": 4,
+    "cases_passed": 2,
     "cases_total": 20,
     "eval_exit_code": 0
   },
   "timed_out": false,
-  "runtime_seconds": 6.805103302001953,
-  "submitted_at": 1797791328.2688296,
+  "runtime_seconds": 7.295984268188477,
+  "submitted_at": 1798057342.371897,
   "error": null
 }

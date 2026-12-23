@@ -1,3 +1,0 @@
-old edgebench.judge.nethack_dungeon_agent:20502fd3ff48 new edgebench.judge.nethack_dungeon_agent:119dab75fa59
-sha256:9773b0e0f3d17c3f07b4386c830fb46e6bbd89fc3a56cd7c812e5a5c03a6af73
-sha256:154320da409317720482bfe7e7c5d8051d1722cd7e91793a95659fbcfde3f2ae

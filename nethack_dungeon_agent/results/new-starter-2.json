@@ -1,10 +1,10 @@
 {
   "task_id": "nethack_dungeon_agent",
   "submission_id": "starter-2-new",
-  "score": 0.9,
-  "score_0_100": 0.09,
+  "score": 1.3,
+  "score_0_100": 0.13,
   "valid": true,
-  "summary": "4/20 tests passed. Failed: case_0004_WA, case_0005_WA, case_0006_WA, case_0007_WA, case_0008_WA, case_0009_WA, case_0010_WA, case_0011_WA, case_0012_WA, case_0013_WA (+6 more)",
+  "summary": "5/20 tests passed. Failed: case_0002_WA, case_0003_WA, case_0004_WA, case_0005_WA, case_0006_WA, case_0007_WA, case_0008_WA, case_0009_WA, case_0011_WA, case_0012_WA (+5 more)",
   "details": [
     {
       "name": "case_0000",
@@ -14,17 +14,17 @@
     {
       "name": "case_0001",
       "status": "PASSED",
-      "score": 4.0
-    },
-    {
-      "name": "case_0002",
-      "status": "PASSED",
       "score": 5.0
     },
     {
-      "name": "case_0003",
-      "status": "PASSED",
-      "score": 5.0
+      "name": "case_0002_WA",
+      "status": "FAILED",
+      "score": 0.0
+    },
+    {
+      "name": "case_0003_WA",
+      "status": "FAILED",
+      "score": 0.0
     },
     {
       "name": "case_0004_WA",
@@ -57,9 +57,9 @@
       "score": 0.0
     },
     {
-      "name": "case_0010_WA",
-      "status": "FAILED",
-      "score": 0.0
+      "name": "case_0010",
+      "status": "PASSED",
+      "score": 4.0
     },
     {
       "name": "case_0011_WA",
@@ -82,14 +82,14 @@
       "score": 0.0
     },
     {
-      "name": "case_0015_WA",
-      "status": "FAILED",
-      "score": 0.0
+      "name": "case_0015",
+      "status": "PASSED",
+      "score": 6.0
     },
     {
-      "name": "case_0016_WA",
-      "status": "FAILED",
-      "score": 0.0
+      "name": "case_0016",
+      "status": "PASSED",
+      "score": 7.0
     },
     {
       "name": "case_0017_WA",
@@ -108,12 +108,12 @@
     }
   ],
   "metrics": {
-    "cases_passed": 4,
+    "cases_passed": 5,
     "cases_total": 20,
     "eval_exit_code": 0
   },
   "timed_out": false,
-  "runtime_seconds": 6.527860403060913,
-  "submitted_at": 1797791305.8816242,
+  "runtime_seconds": 6.7566728591918945,
+  "submitted_at": 1798057319.6758814,
   "error": null
 }

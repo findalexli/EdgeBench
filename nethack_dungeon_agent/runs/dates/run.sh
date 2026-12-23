@@ -1,13 +1,13 @@
 #!/bin/bash
-# EdgeBench community @ 7a20928e47fb41ec2cf8da7c8a3c8259322bc434: build the judge(s) from source on this worker and grade with `sforge eval`.
+# EdgeBench community @ c3ab5237042c7235c15387a8bbfc1959cce7967c: build the judge(s) from source on this worker and grade with `sforge eval`.
 # Arms are in arms.sh. /job/sides lists what to build (base, or base new); pr.patch is applied to the "new" tree only.
 set -uo pipefail
-T=nethack_dungeon_agent; SHA=7a20928e47fb41ec2cf8da7c8a3c8259322bc434; O=/job/out; mkdir -p $O/g $O/s $O/sf $O/d; cd /job
+T=nethack_dungeon_agent; SHA=c3ab5237042c7235c15387a8bbfc1959cce7967c; O=/job/out; mkdir -p $O/g $O/s $O/sf $O/d; cd /job
 START=$(date +%s); LIMIT=$(cat /job/limit)
 SIDES=$(cat /job/sides)
 nproc >$O/env.txt; free -m >>$O/env.txt; date -u >>$O/env.txt; docker version --format '{{.Server.Version}}' >>$O/env.txt; df -h / >>$O/env.txt
 curl -LsSf https://astral.sh/uv/install.sh | sh >$O/uv.log 2>&1; export PATH=$HOME/.local/bin:$PATH
-git clone -q --filter=blob:none --no-checkout -b main --depth 1 https://github.com/ByteDance-Seed/EdgeBench.git base >$O/clone.log 2>&1
+git clone -q --filter=blob:none --no-checkout -b main https://github.com/ByteDance-Seed/EdgeBench.git base >$O/clone.log 2>&1
 ( cd base && git sparse-checkout set --no-cone '/*.md' '/tools/' '/pyproject.toml' '/README*' '/LICENSE' '/sforge/' '/edgebench/benchmark.toml' '/edgebench/bases/' "/edgebench/tasks/$T/" && git checkout -q $SHA && git rev-parse HEAD ) >>$O/clone.log 2>&1 || { echo clone-failed; exit 2; }
 cp -r base new; ( cd new && git apply /job/pr.patch ) || { echo patch-failed; exit 3; }
 uv venv -q --python 3.12 v >>$O/uv.log 2>&1; uv pip install -q --python v/bin/python -e base >>$O/uv.log 2>&1 || { echo install-failed; exit 4; }

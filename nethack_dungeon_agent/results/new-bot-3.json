@@ -1,10 +1,10 @@
 {
   "task_id": "nethack_dungeon_agent",
   "submission_id": "bot-3-new",
-  "score": 145.0,
-  "score_0_100": 14.5,
+  "score": 147.8,
+  "score_0_100": 14.780000000000001,
   "valid": true,
-  "summary": "18/20 tests passed. Failed: case_0008_WA, case_0009_WA",
+  "summary": "19/20 tests passed. Failed: case_0004_WA",
   "details": [
     {
       "name": "case_0000",
@@ -14,106 +14,106 @@
     {
       "name": "case_0001",
       "status": "PASSED",
-      "score": 155.0
+      "score": 191.0
     },
     {
       "name": "case_0002",
       "status": "PASSED",
-      "score": 191.0
+      "score": 351.0
     },
     {
       "name": "case_0003",
       "status": "PASSED",
-      "score": 191.0
+      "score": 76.0
     },
     {
-      "name": "case_0004",
-      "status": "PASSED",
-      "score": 351.0
+      "name": "case_0004_WA",
+      "status": "FAILED",
+      "score": 0.0
     },
     {
       "name": "case_0005",
       "status": "PASSED",
-      "score": 351.0
+      "score": 44.0
     },
     {
       "name": "case_0006",
       "status": "PASSED",
-      "score": 76.0
+      "score": 51.0
     },
     {
       "name": "case_0007",
       "status": "PASSED",
-      "score": 76.0
+      "score": 22.0
     },
     {
-      "name": "case_0008_WA",
-      "status": "FAILED",
-      "score": 0.0
+      "name": "case_0008",
+      "status": "PASSED",
+      "score": 228.0
     },
     {
-      "name": "case_0009_WA",
-      "status": "FAILED",
-      "score": 0.0
+      "name": "case_0009",
+      "status": "PASSED",
+      "score": 332.0
     },
     {
       "name": "case_0010",
       "status": "PASSED",
-      "score": 44.0
+      "score": 134.0
     },
     {
       "name": "case_0011",
       "status": "PASSED",
-      "score": 44.0
+      "score": 271.0
     },
     {
       "name": "case_0012",
       "status": "PASSED",
-      "score": 51.0
+      "score": 340.0
     },
     {
       "name": "case_0013",
       "status": "PASSED",
-      "score": 51.0
+      "score": 4.0
     },
     {
       "name": "case_0014",
       "status": "PASSED",
-      "score": 22.0
+      "score": 100.0
     },
     {
       "name": "case_0015",
       "status": "PASSED",
-      "score": 22.0
+      "score": 31.0
     },
     {
       "name": "case_0016",
       "status": "PASSED",
-      "score": 228.0
+      "score": 105.0
     },
     {
       "name": "case_0017",
       "status": "PASSED",
-      "score": 228.0
+      "score": 4.0
     },
     {
       "name": "case_0018",
       "status": "PASSED",
-      "score": 332.0
+      "score": 382.0
     },
     {
       "name": "case_0019",
       "status": "PASSED",
-      "score": 332.0
+      "score": 135.0
     }
   ],
   "metrics": {
-    "cases_passed": 18,
+    "cases_passed": 19,
     "cases_total": 20,
     "eval_exit_code": 0
   },
   "timed_out": false,
-  "runtime_seconds": 19.054123640060425,
-  "submitted_at": 1797790986.3576362,
+  "runtime_seconds": 17.37929677963257,
+  "submitted_at": 1798056995.6178281,
   "error": null
 }
