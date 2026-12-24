@@ -53,19 +53,16 @@ images play bit-identical games (15 of 15 trajectories), and the NLE runtime is 
 
 ### 1.1.0
 
-The eval's `env.seed()` call raised, by design of `NetHackChallenge`, and the error was swallowed,
-so every game was random; NetHack also changes gameplay with the date. The judge now gives
-each of the 20 games its own core seed (1729-1748), sets `PYTHONHASHSEED` for each game and preloads
-`judge/pin_clock.so`, so NetHack's `time()` returns 2026-11-03 12:00 UTC (no new or full moon, no
-Friday the 13th, no night). For the agent, `time.ctime()`, `time.localtime()` and `time.gmtime()`
-with no argument freeze too; `time.time()` and `time.monotonic()` still advance. The starter and
-the instruction's skeleton seed the core the same way.
+The eval's `env.seed()` raised (by design of `NetHackChallenge`) and the error was swallowed, so
+every game was random; NetHack also changes gameplay with the date. The judge now gives each of the
+20 games its own core seed (1729-1748) and `PYTHONHASHSEED`, and preloads `judge/pin_clock.so`, which
+fixes NetHack's `time()` at 2026-11-03 12:00 UTC. The starter and the instruction's skeleton seed the
+core too.
 
-Old scores cannot be converted: regrade. One bot scored 7.105–13.825 over three runs of the old
-judge and 14.780 on every run of the new one.
-Agents that use external randomness or timing can still vary, as can games that hit the timeout.
-The core seeding API is private, so an NLE upgrade needs a repeatability check. Source, Deviations
-and Regression summary describe 1.0.0. Issue: https://github.com/ByteDance-Seed/EdgeBench/issues/74
+Old scores cannot be converted: regrade. One Opus 5.5 submission scored 60.670–90.175 over three runs
+of the old judge and 70.410 on every run of the new one. External randomness, timing and timeouts can
+still move a score. The seeding API is private: recheck repeatability on an NLE upgrade. Source,
+Deviations and Regression summary describe 1.0.0. Issue: https://github.com/ByteDance-Seed/EdgeBench/issues/74
 
 ## Known issues
 
