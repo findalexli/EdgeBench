@@ -18,3 +18,10 @@ print("\nBot by system date (3 runs per cell)\n| Date | Seeds only | Seeds and p
 for date in ("neutral", "new", "full", "fri13", "night", "midnight"):
     c = [", ".join(f"{score(R / 'dates' / f'bot-{side}-{date}-{i}.json'):.2f}" for i in (1, 2, 3)) for side in ("so", "pin")]
     print(f"| {date} | {c[0]} | {c[1]} |")
+
+print('\nFull `sforge run` with Claude Code 2.1.301 and claude-opus-5-5 (25 min), then its best submission regraded')
+import json as _j, os as _o
+_d = _o.path.join(_o.path.dirname(_o.path.abspath(__file__)), 'e2e')
+_s = lambda n: f"{_j.load(open(f'{_d}/{n}.json'))['score_0_100']:.3f}"
+print('in the run:', ', '.join(f'{r} {_s("run-" + r)}' for r in ('agent-1', 'auto-1', 'agent-2', 'auto-2')))
+for _k in ('old', 'new'): print(_k, 'judge:', ', '.join(_s(f'{_k}-opus-{i}') for i in (1, 2, 3)))

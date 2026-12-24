@@ -1,0 +1,119 @@
+{
+ "task_id": "nethack_dungeon_agent",
+ "submission_id": "last-1-base",
+ "score": 901.75,
+ "score_0_100": 90.175,
+ "valid": true,
+ "summary": "20/20 tests passed",
+ "details": [
+  {
+   "name": "case_0000",
+   "status": "PASSED",
+   "score": 1131.0
+  },
+  {
+   "name": "case_0001",
+   "status": "PASSED",
+   "score": 296.0
+  },
+  {
+   "name": "case_0002",
+   "status": "PASSED",
+   "score": 740.0
+  },
+  {
+   "name": "case_0003",
+   "status": "PASSED",
+   "score": 604.0
+  },
+  {
+   "name": "case_0004",
+   "status": "PASSED",
+   "score": 138.0
+  },
+  {
+   "name": "case_0005",
+   "status": "PASSED",
+   "score": 542.0
+  },
+  {
+   "name": "case_0006",
+   "status": "PASSED",
+   "score": 4007.0
+  },
+  {
+   "name": "case_0007",
+   "status": "PASSED",
+   "score": 1067.0
+  },
+  {
+   "name": "case_0008",
+   "status": "PASSED",
+   "score": 56.0
+  },
+  {
+   "name": "case_0009",
+   "status": "PASSED",
+   "score": 1521.0
+  },
+  {
+   "name": "case_0010",
+   "status": "PASSED",
+   "score": 366.0
+  },
+  {
+   "name": "case_0011",
+   "status": "PASSED",
+   "score": 523.0
+  },
+  {
+   "name": "case_0012",
+   "status": "PASSED",
+   "score": 270.0
+  },
+  {
+   "name": "case_0013",
+   "status": "PASSED",
+   "score": 147.0
+  },
+  {
+   "name": "case_0014",
+   "status": "PASSED",
+   "score": 176.0
+  },
+  {
+   "name": "case_0015",
+   "status": "PASSED",
+   "score": 316.0
+  },
+  {
+   "name": "case_0016",
+   "status": "PASSED",
+   "score": 1184.0
+  },
+  {
+   "name": "case_0017",
+   "status": "PASSED",
+   "score": 1774.0
+  },
+  {
+   "name": "case_0018",
+   "status": "PASSED",
+   "score": 2976.0
+  },
+  {
+   "name": "case_0019",
+   "status": "PASSED",
+   "score": 201.0
+  }
+ ],
+ "metrics": {
+  "cases_passed": 20,
+  "cases_total": 20,
+  "eval_exit_code": 0
+ },
+ "timed_out": false,
+ "runtime_seconds": 53.927868127822876,
+ "submitted_at": 1798154841.8411028,
+ "error": null
+}

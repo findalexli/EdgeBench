@@ -1,0 +1,36 @@
+{
+  "agent": "claude-code@2.1.301",
+  "task": "nethack_dungeon_agent",
+  "run_id": "e2e",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "best_score_0_100": 70.41,
+  "best_round": "auto-2",
+  "total_rounds": 4,
+  "agent_submissions": 2,
+  "auto_submissions": 2,
+  "timed_out": true,
+  "runtime_seconds": 1500.0716586112976,
+  "archive_size_bytes": 9489,
+  "resume_count": 0,
+  "best_score": 704.1,
+  "usage": {
+    "requests": 67,
+    "errors": 0,
+    "missing_usage": 1,
+    "input_tokens": 132,
+    "cache_read_tokens": 6866223,
+    "cache_write_tokens": 165155,
+    "output_tokens": 72003,
+    "reasoning_tokens": 0,
+    "by_model": {
+      "claude-opus-5-5": {
+        "input_tokens": 132,
+        "cache_read_tokens": 6866223,
+        "cache_write_tokens": 165155,
+        "output_tokens": 72003,
+        "reasoning_tokens": 0
+      }
+    }
+  }
+}

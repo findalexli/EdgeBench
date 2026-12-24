@@ -8,6 +8,7 @@
 | `results/dates/bot-{so,pin}-<date>-{1,2,3}.json` | the bot under six system dates: `so` = seeds only, `pin` = seeds and pinned clock |
 | `results/judge-images.txt`, `results/submissions.sha256` | judge image IDs and archive hashes |
 | `bot.tar.gz`, `nodown.tar.gz`, `starter.tar.gz` | the submissions (`nodown` is the bot without descending) |
+| `e2e/` | full `sforge run` on the PR head with Opus 5.5: job, in-run reports, best submission (`opus.tar.gz`) and its regrades on both judges |
 | `runs/{pair,dates}/` | grading jobs and complete raw output |
 
 [The earlier runs](https://github.com/findalexli/EdgeBench/tree/5ab9a0c63a528429a925a4bb6197d8a8c3f19012/nethack_dungeon_agent), quoted in the issue, are from the PR's first version, which played ten games twice each. The ten games are the first ten of the 20 here.

@@ -13,3 +13,8 @@ Bot by system date (3 runs per cell)
 | fri13 | 10.12, 10.12, 10.12 | 14.78, 14.78, 14.78 |
 | night | 14.71, 14.71, 14.71 | 14.78, 14.78, 14.78 |
 | midnight | 14.52, 14.52, 14.52 | 14.78, 14.78, 14.78 |
+
+Full `sforge run` with Claude Code 2.1.301 and claude-opus-5-5 (25 min), then its best submission regraded
+in the run: agent-1 0.130, auto-1 46.510, agent-2 49.730, auto-2 70.410
+old judge: 90.175, 60.670, 72.550
+new judge: 70.410, 70.410, 70.410

@@ -1,0 +1,6 @@
+steps 5000 screen 0e3797d88443 blstats [47, 6, 18, 18, 12, 12, 9, 13, 15, 0, 14, 14]
+rc=0 seed=3
+steps 5000 screen 0e3797d88443 blstats [47, 6, 18, 18, 12, 12, 9, 13, 15, 0, 14, 14]
+rc=0 seed=3
+steps 5000 screen 66b8854f0fbf blstats [28, 5, 14, 14, 8, 10, 8, 18, 17, 0, 16, 16]
+rc=0 seed=4
